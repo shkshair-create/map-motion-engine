@@ -1,6 +1,6 @@
 # Map Motion Engine
 
-A local-first, cinematic documentary map studio. Plain static HTML, CSS and JavaScript: no build step, no backend, no API keys, no runtime CDN/font/map requests and no required account. Hosting is replaceable. Download index.html and use it on another static host unchanged, or open it locally in a capable browser.
+A local-first, cinematic documentary map studio. Plain static HTML, CSS and JavaScript: no build step, no backend, no required API keys, no runtime CDN/font/map requests and no required account. Hosting is replaceable. Download index.html and use it on another static host unchanged, or open it locally in a capable browser.
 
 **Studio:** https://shkshair-create.github.io/map-motion-engine/
 
@@ -53,7 +53,7 @@ Gallery thumbnails render from the same scene engine, update only while in view,
 
 ## Quality-first browser export
 
-The primary path is deterministic Canvas 2D rendering at fixed timestamps i/30, using VideoFrame + VideoEncoder to encode H.264 and an embedded MP4 muxer. Runtime preflight calls VideoEncoder.isConfigSupported for actual AVC configurations, rather than assuming API presence means codec support. Target: **1920×1080, 30 fps, 8 Mbps**, silent, with a small Map Motion Engine watermark in each frame.
+The primary path is deterministic Canvas 2D rendering at fixed timestamps i/30, using VideoFrame + VideoEncoder to encode H.264 and an embedded MP4 muxer. Runtime preflight calls VideoEncoder.isConfigSupported for actual AVC configurations, rather than assuming API presence means codec support. Target: **1920×1080, 30 fps, 8 Mbps**, video-only unless imported audio passes AAC support checks, with a small Map Motion Engine watermark in each frame.
 
 When H.264/WebCodecs is unavailable, or encoding fails at runtime, the app uses **MediaRecorder WebM** (VP9/VP8 as supported). The UI clearly announces this. MP4 is not universal. The fallback records in real time at a 30 fps target; actual pacing depends on browser/device load. Keep the canvas and tab visible for WebM; leaving them stops to a labeled partial file. Stop cancels offline MP4 without downloading an incomplete MP4, or finishes a partial WebM. The final download link remains available after automatic download is attempted.
 
@@ -95,7 +95,7 @@ All timing values are seconds relative to the scene. start: 0–120, reveal dura
 
 extras.badge is none/pin/spark/book. extras.timeline is an array of {year,text}, max six. extras.comparison is null or {left,right}, each side {name,value,suffix,map}, where map is world/europe/africa/asia/middleeast. extras.expansion enables the four-stage region reveal. Extra fields are optional on import; older v1 projects receive defaults. Import validates data and builds a fresh safe project object (never executes imported code or HTML).
 
-Limits: 30 scenes, 50 locations per scene, 150 route points per scene, 2 MB JSON import, colors #RRGGBB. Projects stay in memory and localStorage until exported; browsers may clear storage. Imported IDs are regenerated, so semantic project roundtrips preserve content but not IDs.
+Limits: 30 scenes, 50 locations per scene, 150 route points per scene, 25 MB JSON import, colors #RRGGBB. Projects stay in memory and localStorage until exported; browsers may clear storage. Imported IDs are regenerated, so semantic project roundtrips preserve content but not IDs.
 
 ### Complete valid project example
 
