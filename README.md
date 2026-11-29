@@ -275,3 +275,26 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 The editor/projection code and art direction are authored for this project. All map geometry, including the SVG hero, is derived from Natural Earth. No third-party runtime requests are made.
+
+
+## Phase 2 — optional planning, narration and captions
+
+The core studio works without AI, API keys or network services. The optional planner accepts a user-chosen OpenAI-compatible chat-completions endpoint and model. It calls that endpoint directly using the visitor’s own key only when Generate is clicked. Endpoints must allow CORS. No shared key or proxy is shipped. Remember settings stores the visitor key only in browser localStorage, separate from project JSON. Forget saved key removes it. Never use Remember on shared devices. Provider fees/rate limits apply only to this optional module.
+
+The schema-constrained prompt supplies Scene JSON and a bundled, original curated gazetteer of 63 major cities (rounded public factual coordinates, not a comprehensive geocoder). Known city names get offline coordinates; unknowns are flagged for human verification. Draft scenes remain unapplied until individually checked and accepted. Review JSON is editable. Apply validates finite coordinates/routes/counters/schema, clamps scene timings and limits timeline events to six. Always verify factual claims and disputed boundaries. No provider request was made during testing because no visitor key was supplied.
+
+### Narration and audio
+
+Select a scene; enter narration and choose English, Hindi, Urdu or Arabic. Enable offline narration for preview, or test the selected voice. Only voices marked `localService` are used; installed OS voice packs determine language availability. There is no remote-voice fallback. Browser text-to-speech is preview-only and cannot be captured into the export. Imported recordings are the portable alternative.
+
+Import an audio file under 8 MB. It begins at project time zero, is previewed alongside the animation, and is embedded in portable JSON as `audio: {name, data: "data:audio/...;base64,...", volume: 1}`. JSON import limit is 25 MB. Browser localStorage may fill for large audio projects: keep a JSON export. History uses at most five snapshots when audio is attached (60 without audio).
+
+Deterministic MP4 export checks `AudioEncoder.isConfigSupported` for AAC before decoding and muxing imported audio. Supported recordings are decoded/resampled to 48 kHz stereo and trimmed to project duration. Audio export is capped at ten minutes for memory safety. If AAC/decoding is unavailable, output is video-only and the UI explicitly says so. WebM fallback currently exports video-only, even when an audio recording is attached. The recording stays in JSON. H.264/AAC availability is browser-dependent, not universal.
+
+### Multilingual timed captions
+
+Each scene can contain `narration: {text, language}` and `captions: [{text, language, start, end}]`. Language values: `en`, `hi`, `ur`, `ar`. Up to 30 cues per scene. Times are seconds relative to that scene. The UI edits the first cue and preserves other cues; use JSON to author additional cues. Caption start/end is clamped to scene duration. Urdu/Arabic use RTL direction and right alignment; Hindi uses system Devanagari fonts. Text and other overlays also have automatic RTL detection. Fonts must exist on the visitor’s system; no font service is called. Captions render directly into exported frames.
+
+### Accessibility and performance
+
+Native labeled form controls and keyboard buttons support tab navigation. Planner status is an accessible live status region; every generated scene has an individually labeled editor and acceptance checkbox. Preview pauses offscreen; reduced-motion is respected. Maximum 30 scenes × 120 seconds; video frames are encoded sequentially with backpressure rather than accumulated as images. Cancel export for large projects; output size still grows with duration. Optional planner Cancel aborts the network request (90 second timeout). No AI calls are required for manual work.
