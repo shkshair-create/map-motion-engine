@@ -369,3 +369,11 @@ Retain the other timing keys from a starter. Timing is clamped within the scene;
 A 21-scene, 630-frame 1080p test improved from 48.0 to 44.5 seconds after caching flat map paths. 120 renderer calls improved from 242.5 to 23.6 ms. A 2 MB audio-history serialization benchmark improved from 42.6 to 1.7 ms for 60 snapshots. These are environment-specific measurements, not speed guarantees. JavaScript heap was not reduced in the observed runs; encoded output and audio still consume memory.
 
 AAC encoding, installed voice languages and H.264 support depend on the browser/OS. This test environment lacked AAC encoding and non-English offline voices. Canvas screenshots may be blank in automated capture; validate the downloaded video separately. AI provider calls require the visitor's own endpoint/key and were not exercised with a paid service.
+
+## Final roadmap verification — 29 November 2026
+
+All 12 templates loaded, rendered at fixed sample times, and passed JSON serialization/validation round trips on the deployed app. Scene add/duplicate/reorder/delete and undo/redo passed with normal browser event timing. All five route styles and six particle modes rendered without exceptions; Urdu, Arabic and Hindi caption strings passed renderer tests. Desktop and 390px iframe layout checks found no horizontal overflow.
+
+Fresh downloadable samples: a 4-second 720p deterministic H.264 MP4 Globe Opener (3,897,147 bytes) and a forced MediaRecorder WebM. Independent video inspection confirmed globe rotation, no visible clipping in that sample, route/text/watermark and decodable non-black WebM frames. This is not a guarantee of every browser codec.
+
+Final correction: legacy in-app help said 60 undo snapshots; corrected to the implemented 200. The earlier 21-scene performance results above remain environment-specific. AAC encoding was unavailable; video-only fallback is explicit. Hindi/Urdu installed speech voices, exact audible narration sync, real screen-reader speech and paid AI endpoint calls remain unverified in this environment. Automated canvas screenshots can appear black although saved video renders correctly.
