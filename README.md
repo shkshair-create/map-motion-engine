@@ -16,7 +16,7 @@ A local-first, cinematic documentary map studio. Plain static HTML, CSS and Java
 
 | Template | Demonstration |
 | --- | --- |
-| Journey Story | Two-scene route, pins and labels, arrival on the original India map. |
+| Journey Story | Two-scene route, pins and labels, arrival on the Natural Earth India map. |
 | Region Explainer | Luminous India silhouette and a meaning-banner reveal. |
 | Stat Documentary | Large animated counter; illustrative sample data, not factual statistics. |
 | Timeline Story | Chronological events along a route, timeline bar and moving dashes. |
@@ -61,9 +61,9 @@ No cloud renderer, remote transcoder or FFmpeg.wasm is used. Offline MP4 buffers
 
 ## Maps and provenance
 
-World and globe use **Natural Earth 110m** country geometry via world-atlas 2.0.2, embedded directly in index.html. Middle East, Africa, Europe and Asia are cropped views of that same public-domain dataset. The original schematic India and hero SVG artwork remain embedded. Natural Earth is low-resolution cartographic data, not a legal/political boundary authority; India artwork is intentionally schematic.
+World and globe use **Natural Earth 110m** country geometry via world-atlas 2.0.2, embedded directly in index.html. Middle East, Africa, Europe and Asia are cropped views of that same public-domain dataset. India scenes, thumbnails and the landing hero now use the same embedded Natural Earth geometry. No hand-drawn country approximations remain. Natural Earth is low-resolution cartographic data, not a legal/political boundary authority; disputed borders follow the source data and are not a political endorsement.
 
-World uses equirectangular projection: x=(lon+180)/360, y=(90-lat)/180. Regional bounds [west,south,east,north]: India [66,5,98,39], Middle East [25,10,65,43], Africa [-20,-36,55,38], Europe [-25,32,50,72], Asia [25,-10,180,78]. Globe uses an original orthographic projection and hemisphere clipping. World ring longitudes are unwrapped at the antimeridian; globe rings are densified and projected to the visible hemisphere/horizon. India uses original SVG Path2D geometry, not a tile service.
+World uses equirectangular projection: x=(lon+180)/360, y=(90-lat)/180. Regional bounds [west,south,east,north]: India [66,5,98,39], Middle East [25,10,65,43], Africa [-20,-36,55,38], Europe [-25,32,50,72], Asia [25,-10,180,78]. Globe uses an original orthographic projection and hemisphere clipping. World ring longitudes are unwrapped at the antimeridian; globe rings are densified and projected to the visible hemisphere/horizon. India uses the Natural Earth country feature (numeric ID 356), with nearby countries including Sri Lanka, and an aspect-preserving local transform centered at 82°E/22°N (27 canvas pixels per latitude degree and longitude scaled by cos(22°)).
 
 The custom decoder and projection functions need no map library. The included MP4 muxer is vendored source, not a runtime platform dependency. Source version and license notices are embedded in the HTML and reproduced below.
 
@@ -274,4 +274,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-The original editor/projection code and India/hero artwork are authored for this project. No third-party runtime requests are made.
+The editor/projection code and art direction are authored for this project. All map geometry, including the SVG hero, is derived from Natural Earth. No third-party runtime requests are made.
