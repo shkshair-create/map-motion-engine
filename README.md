@@ -12,7 +12,7 @@ A local-first, cinematic documentary map studio. Plain static HTML, CSS and Java
 4. Play project to see every scene in order. Pause/Resume preserves time; Stop resets to the edited scene. Preview pauses when offscreen or the tab is hidden.
 5. Export video, then use the download link. Always export Scene JSON as your portable editable backup.
 
-## Eight editable templates
+## Twelve editable templates
 
 | Template | Demonstration |
 | --- | --- |
@@ -38,7 +38,7 @@ Gallery thumbnails render from the same scene engine, update only while in view,
 - Weather: dust, stars, snow, rain, embers and clouds. Particles use fixed index-based positions: no Math.random in the frame renderer.
 - Per-element start/reveal duration. Timed elements stay visible after revealing, until scene end. Expansion clips the highlighted area in four deterministic circular stages, not historical polygons.
 - Theme panel: documentary red, polar ice, archive amber, monochrome, plus custom background/land/accent/text colors.
-- Undo/redo: up to 60 in-memory project snapshots. Autosave uses browser localStorage and restores the project on next visit. Storage can be blocked/cleared; JSON is the backup.
+- Undo/redo: up to 200 in-memory project snapshots. Autosave uses browser localStorage and restores the project on next visit. Storage can be blocked/cleared; JSON is the backup.
 - In-app Help explains controls, JSON, rendering/export and credits.
 
 ### Keyboard (outside text inputs)
@@ -53,7 +53,7 @@ Gallery thumbnails render from the same scene engine, update only while in view,
 
 ## Quality-first browser export
 
-The primary path is deterministic Canvas 2D rendering at fixed timestamps i/30, using VideoFrame + VideoEncoder to encode H.264 and an embedded MP4 muxer. Runtime preflight calls VideoEncoder.isConfigSupported for actual AVC configurations, rather than assuming API presence means codec support. Target: **1920×1080, 30 fps, 8 Mbps**, video-only unless imported audio passes AAC support checks, with a small Map Motion Engine watermark in each frame.
+The primary path is deterministic Canvas 2D rendering at fixed timestamps i/30, using VideoFrame + VideoEncoder to encode H.264 and an embedded MP4 muxer. Runtime preflight calls VideoEncoder.isConfigSupported for actual AVC configurations, rather than assuming API presence means codec support. Default: **1920×1080, 30 fps, 8 Mbps**; selectable 720p/1080p/1440p and 4/8/16 Mbps, video-only unless imported audio passes AAC support checks, with a small Map Motion Engine watermark in each frame.
 
 When H.264/WebCodecs is unavailable, or encoding fails at runtime, the app uses **MediaRecorder WebM** (VP9/VP8 as supported). The UI clearly announces this. MP4 is not universal. The fallback records in real time at a 30 fps target; actual pacing depends on browser/device load. Keep the canvas and tab visible for WebM; leaving them stops to a labeled partial file. Stop cancels offline MP4 without downloading an incomplete MP4, or finishes a partial WebM. The final download link remains available after automatic download is attempted.
 
@@ -281,20 +281,91 @@ The editor/projection code and art direction are authored for this project. All 
 
 The core studio works without AI, API keys or network services. The optional planner accepts a user-chosen OpenAI-compatible chat-completions endpoint and model. It calls that endpoint directly using the visitor’s own key only when Generate is clicked. Endpoints must allow CORS. No shared key or proxy is shipped. Remember settings stores the visitor key only in browser localStorage, separate from project JSON. Forget saved key removes it. Never use Remember on shared devices. Provider fees/rate limits apply only to this optional module.
 
-The schema-constrained prompt supplies Scene JSON and a bundled, original curated gazetteer of 63 major cities (rounded public factual coordinates, not a comprehensive geocoder). Known city names get offline coordinates; unknowns are flagged for human verification. Draft scenes remain unapplied until individually checked and accepted. Review JSON is editable. Apply validates finite coordinates/routes/counters/schema, clamps scene timings and limits timeline events to six. Always verify factual claims and disputed boundaries. No provider request was made during testing because no visitor key was supplied.
+The schema-constrained prompt supplies Scene JSON and an embedded 455-place Natural Earth subset with source Urdu/Hindi variants and rounded coordinates (not a comprehensive geocoder). Known city names get offline coordinates; unknowns are flagged for human verification. Draft scenes remain unapplied until individually checked and accepted. Review JSON is editable. Apply validates finite coordinates/routes/counters/schema, clamps scene timings and limits timeline events to six. Always verify factual claims and disputed boundaries. No provider request was made during testing because no visitor key was supplied.
 
 ### Narration and audio
 
 Select a scene; enter narration and choose English, Hindi, Urdu or Arabic. Enable offline narration for preview, or test the selected voice. Only voices marked `localService` are used; installed OS voice packs determine language availability. There is no remote-voice fallback. Browser text-to-speech is preview-only and cannot be captured into the export. Imported recordings are the portable alternative.
 
-Import an audio file under 8 MB. It begins at project time zero, is previewed alongside the animation, and is embedded in portable JSON as `audio: {name, data: "data:audio/...;base64,...", volume: 1}`. JSON import limit is 25 MB. Browser localStorage may fill for large audio projects: keep a JSON export. History uses at most five snapshots when audio is attached (60 without audio).
+Import an audio file under 8 MB. It begins at project time zero, is previewed alongside the animation, and is embedded in portable JSON as `audio: {name, data: "data:audio/...;base64,...", volume: 1}`. JSON import limit is 25 MB. Browser localStorage may fill for large audio projects: keep a JSON export. History keeps up to 200 changes. Snapshots share the imported audio object instead of duplicating its base64 data; autosave is debounced by 250 ms.
 
 Deterministic MP4 export checks `AudioEncoder.isConfigSupported` for AAC before decoding and muxing imported audio. Supported recordings are decoded/resampled to 48 kHz stereo and trimmed to project duration. Audio export is capped at ten minutes for memory safety. If AAC/decoding is unavailable, output is video-only and the UI explicitly says so. WebM fallback currently exports video-only, even when an audio recording is attached. The recording stays in JSON. H.264/AAC availability is browser-dependent, not universal.
 
 ### Multilingual timed captions
 
-Each scene can contain `narration: {text, language}` and `captions: [{text, language, start, end}]`. Language values: `en`, `hi`, `ur`, `ar`. Up to 30 cues per scene. Times are seconds relative to that scene. The UI edits the first cue and preserves other cues; use JSON to author additional cues. Caption start/end is clamped to scene duration. Urdu/Arabic use RTL direction and right alignment; Hindi uses system Devanagari fonts. Text and other overlays also have automatic RTL detection. Fonts must exist on the visitor’s system; no font service is called. Captions render directly into exported frames.
+Each scene can contain `narration: {text, language, voice}` and `captions: [{text, language, start, end}]`. Language values: `en`, `hi`, `ur`, `ar`. Up to 30 cues per scene. Times are seconds relative to that scene. The UI edits the first cue and preserves other cues; use JSON to author additional cues. Caption start/end is clamped to scene duration. Urdu/Arabic use RTL direction and right alignment; Hindi uses system Devanagari fonts. Text and other overlays also have automatic RTL detection. Fonts must exist on the visitor’s system; no font service is called. Captions render directly into exported frames.
 
 ### Accessibility and performance
 
 Native labeled form controls and keyboard buttons support tab navigation. Planner status is an accessible live status region; every generated scene has an individually labeled editor and acceptance checkbox. Preview pauses offscreen; reduced-motion is respected. Maximum 30 scenes × 120 seconds; video frames are encoded sequentially with backpressure rather than accumulated as images. Cancel export for large projects; output size still grows with duration. Optional planner Cancel aborts the network request (90 second timeout). No AI calls are required for manual work.
+
+## Roadmap upgrades
+
+- Four additional editable, explicitly illustrative starters: Hijra Journey, Empire Timeline, Trade Route Story and Campaign Timeline. Replace chronology, labels and statistics with researched content.
+- Geographic crops: Arabia, Levant, Persia and Mesopotamia, in addition to world/globe, India, Middle East, Africa, Europe and Asia. All map artwork uses embedded Natural Earth geometry. These crops are not reconstructed historical borders.
+- 455 offline place entries with rounded coordinates; 448 include source Urdu/Hindi name variants. Derived from Natural Earth 50m populated places (public domain): https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_populated_places.geojson . Names/coordinates are approximate and require editorial review.
+- Six-step Studio tour, 12-project gallery, optional nearest-place click snapping within 3 degrees, scene-relative timing controls and 200-step undo/redo. Autosave is local and can fail on browser quota; export JSON as a backup.
+- 720p/1080p/1440p export at 30 fps; 4/8/16 Mbps quality controls, custom filename, progress and estimated remaining time. Renderer stays 1920×1080 and export scales to the selected resolution. 1440p therefore adds output pixels, not additional map-source detail.
+- Native WebCodecs H.264 support is checked for the exact dimensions/bitrate. MP4 encoding is deterministic; WebM compatibility mode records in real time and is video-only. Keep the tab and preview visible for WebM. Availability is browser-dependent.
+- Installed offline voice picker with language labels. Per-scene narration estimates a speaking rate, starts at scene boundaries and is cancelled at scene end; preview controls pause/resume/stop speech. TTS is never included in export. Import recorded narration for exact timing and AAC export where supported.
+- Skip link, visible focus rings, ARIA status/field labels, keyboard map editing, reduced-motion effects, malformed JSON rejection and bounded timing. Arrow keys move the keyboard placement cursor, Shift accelerates, Enter places using the chosen click mode. Coordinates remain editable as text.
+
+## Feature tutorials
+
+### Build and direct a scene
+Choose a template, select a scene, and edit map/duration first. Add pins or route points with canvas clicks or coordinate fields. Camera start/end longitude, latitude and zoom define the move; choose linear, cinematic or out easing. Layer start and duration are scene-relative seconds. Scene duration is 1–120 seconds, at most 30 scenes.
+
+### Layer a documentary
+Combine title, meaning banner, stat counter, quote/attribution, chapter, timeline events, comparison cards, badges and lower-third text. Atmosphere supports dust/stars/snow/rain/embers/clouds. Themes offer presets and custom colors. Preview before exporting: the editing frame shows the completed scene. All template numbers and chronology are illustrative.
+
+### Keep work portable
+Ctrl/Cmd+S exports JSON; Ctrl/Cmd+D duplicates; Ctrl/Cmd+Z undoes; Ctrl/Cmd+Shift+Z redoes. Space toggles playback outside text fields. JSON is the editable source; videos are not re-editable projects. Importing replaces the current project. Audio data URLs make projects larger. No project or audio is uploaded by the editor.
+
+### Optional AI walkthrough
+The app needs no key to work. Choose a provider independently and review its pricing/privacy terms. Obtain a key from that provider's own account dashboard; paste it only into the optional panel. Supply its HTTPS OpenAI-compatible chat-completions endpoint and exact model ID. It must support JSON responses AND browser CORS for the studio origin. Protocol compatibility alone is insufficient; no provider is guaranteed and many hosted APIs disallow browser calls.
+
+Only Generate sends the story and offline place list directly to that endpoint, potentially incurring provider charges. There is no shared key or proxy. Remember stores settings/key in this browser's localStorage only; Forget removes them. Keys never enter Scene JSON or this repository. Do not remember keys on shared devices. Review each generated scene's JSON, unknown places, routes, chronology and stats. Accept individually before Apply replaces the project. Validation is structural, not fact-checking. Never disable browser security to work around CORS. No paid AI request was used to test the app.
+
+## Scene JSON cookbook
+
+Export any starter for a complete valid version-1 document. The following are fragments to merge into that document, not standalone imports.
+
+### A glowing journey
+
+```json
+{
+  "route": {"style":"glowing","points":[[39.83,21.42],[39.61,24.47]]},
+  "locations": [
+    {"name":"Departure","lon":39.83,"lat":21.42,"label":"STAGE 1"},
+    {"name":"Arrival","lon":39.61,"lat":24.47,"label":"STAGE 2"}
+  ]
+}
+```
+
+### A timed Urdu caption and narration
+
+```json
+{
+  "captions":[{"text":"دنیا کی کہانی","language":"ur","start":0,"end":4}],
+  "narration":{"text":"A journey begins.","language":"en","voice":""}
+}
+```
+
+Empty voice selects a matching installed offline voice. Voice names vary by operating system. For Hindi use language hi; Arabic ar; English en. The UI edits the first caption cue, while JSON can contain up to 30.
+
+### Camera and timing
+
+```json
+{
+  "camera":{"start":{"lon":45,"lat":25,"zoom":1},"end":{"lon":42,"lat":24,"zoom":1.5},"easing":"cinematic"},
+  "timing":{"route":{"start":0.5,"duration":3}}
+}
+```
+
+Retain the other timing keys from a starter. Timing is clamped within the scene; coordinates must be finite, longitude −180…180, latitude −90…90 and zoom 1…5. Invalid enums/colors/coordinates/counts are rejected.
+
+## Measured performance and test limits
+
+A 21-scene, 630-frame 1080p test improved from 48.0 to 44.5 seconds after caching flat map paths. 120 renderer calls improved from 242.5 to 23.6 ms. A 2 MB audio-history serialization benchmark improved from 42.6 to 1.7 ms for 60 snapshots. These are environment-specific measurements, not speed guarantees. JavaScript heap was not reduced in the observed runs; encoded output and audio still consume memory.
+
+AAC encoding, installed voice languages and H.264 support depend on the browser/OS. This test environment lacked AAC encoding and non-English offline voices. Canvas screenshots may be blank in automated capture; validate the downloaded video separately. AI provider calls require the visitor's own endpoint/key and were not exercised with a paid service.
