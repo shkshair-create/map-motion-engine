@@ -2153,5 +2153,6 @@ refresh();enablePowerFeatures();mountScreens();initPhase2();initTour();initExpor
 $('play').onclick=play;$('pause').onclick=pausePreview;
 const lockCore=lock;lock=function(on){lockCore(on);document.querySelectorAll('#phase2 input,#phase2 textarea,#phase2 select,#phase2 button,#exportResolution,#exportBitrate,#exportName,#forceWebM,#templateGrid button').forEach(e=>e.disabled=on)};
 
+document.querySelector('#quote')?.closest('details')?.remove();buildExtraUI();extraUI();
 initScaleThemes();
 </script></body></html>
