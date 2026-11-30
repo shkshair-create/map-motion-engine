@@ -24,6 +24,10 @@ A local-first, cinematic documentary map studio. Plain static HTML, CSS and Java
 | Quote Documentary | Quote and attribution over a slow Middle East camera push, original book badge and embers. |
 | Globe Opener | Rotating orthographic globe, great-circle red arcs, stars and chapter title. |
 | Empire/Expansion | Four-stage area reveal over Africa. Illustrative growth, not a territorial or historical claim. |
+| Hijra Journey | Arabia route between Mecca/Medina coordinates with editable stage labels; illustrative timing. |
+| Empire Timeline | Editable historical-region timeline; illustrative stages, not reconstructed frontiers. |
+| Trade Route Story | Five-stop Asia route with editable stage labels and timeline. |
+| Campaign Timeline | Editable campaign-route timeline; illustrative geography, not historical frontiers. |
 
 Gallery thumbnails render from the same scene engine, update only while in view, and stop during preview/export. Reduced-motion preference makes thumbnails static.
 
@@ -38,7 +42,7 @@ Gallery thumbnails render from the same scene engine, update only while in view,
 - Weather: dust, stars, snow, rain, embers and clouds. Particles use fixed index-based positions: no Math.random in the frame renderer.
 - Per-element start/reveal duration. Timed elements stay visible after revealing, until scene end. Expansion clips the highlighted area in four deterministic circular stages, not historical polygons.
 - Theme panel: documentary red, polar ice, archive amber, monochrome, plus custom background/land/accent/text colors.
-- Undo/redo: up to 200 in-memory project snapshots. Autosave uses browser localStorage and restores the project on next visit. Storage can be blocked/cleared; JSON is the backup.
+- Undo/redo: up to 200 undo steps (201 in-memory project snapshots). Autosave uses browser localStorage and restores the project on next visit. Storage can be blocked/cleared; JSON is the backup.
 - In-app Help explains controls, JSON, rendering/export and credits.
 
 ### Keyboard (outside text inputs)
@@ -57,7 +61,7 @@ The primary path is deterministic Canvas 2D rendering at fixed timestamps i/30, 
 
 When H.264/WebCodecs is unavailable, or encoding fails at runtime, the app uses **MediaRecorder WebM** (VP9/VP8 as supported). The UI clearly announces this. MP4 is not universal. The fallback records in real time at a 30 fps target; actual pacing depends on browser/device load. Keep the canvas and tab visible for WebM; leaving them stops to a labeled partial file. Stop cancels offline MP4 without downloading an incomplete MP4, or finishes a partial WebM. The final download link remains available after automatic download is attempted.
 
-No cloud renderer, remote transcoder or FFmpeg.wasm is used. Offline MP4 buffers the movie in memory; long projects on low-memory devices should be exported in shorter sections. Codec support is a browser/OS capability, not a service quota. Recent desktop Chromium is a good starting point; other browsers may use the fallback or lack recording support.
+No cloud renderer, remote transcoder or FFmpeg.wasm is used. MP4 media is muxed incrementally into immutable Blob storage, releasing encoded sample buffers per chunk. Metadata is written at the end (not fast-start); downloading still requires browser-managed storage for the complete movie. Long projects on low-memory devices should be exported in shorter sections. Codec support is a browser/OS capability, not a service quota. Recent desktop Chromium is a good starting point; other browsers may use the fallback or lack recording support.
 
 ## Maps and provenance
 
@@ -79,9 +83,9 @@ Top level:
 
 | Scene field | Values / semantics |
 | --- | --- |
-| id, name | Local identifier and display name; import regenerates IDs. |
+| id, name | Local identifier and display name; valid unique IDs are preserved, invalid/duplicate IDs replaced. |
 | duration | 1–120 seconds. |
-| map | world, globe, india, middleeast, africa, europe, asia. |
+| map | world, globe, india, middleeast, africa, europe, asia, arabia, levant, persia, mesopotamia. |
 | region | none, india, all. Filled highlighted land. |
 | locations | Array of {name, lon, lat, label}. Degrees: lon -180…180, lat -90…90. |
 | route | {style, points}; points are ordered [lon,lat] pairs. style: solid, dashed, glowing, gradient, animated. |
@@ -95,7 +99,7 @@ All timing values are seconds relative to the scene. start: 0–120, reveal dura
 
 extras.badge is none/pin/spark/book. extras.timeline is an array of {year,text}, max six. extras.comparison is null or {left,right}, each side {name,value,suffix,map}, where map is world/europe/africa/asia/middleeast. extras.expansion enables the four-stage region reveal. Extra fields are optional on import; older v1 projects receive defaults. Import validates data and builds a fresh safe project object (never executes imported code or HTML).
 
-Limits: 30 scenes, 50 locations per scene, 150 route points per scene, 25 MB JSON import, colors #RRGGBB. Projects stay in memory and localStorage until exported; browsers may clear storage. Imported IDs are regenerated, so semantic project roundtrips preserve content but not IDs.
+Limits: 30 scenes, 50 locations per scene, 150 route points per scene, 25 MB JSON import, colors #RRGGBB. Projects stay in memory and localStorage until exported; browsers may clear storage. Valid unique imported IDs are preserved; invalid or duplicate IDs are replaced.
 
 ### Complete valid project example
 
@@ -377,3 +381,21 @@ All 12 templates loaded, rendered at fixed sample times, and passed JSON seriali
 Fresh downloadable samples: a 4-second 720p deterministic H.264 MP4 Globe Opener (3,897,147 bytes) and a forced MediaRecorder WebM. Independent video inspection confirmed globe rotation, no visible clipping in that sample, route/text/watermark and decodable non-black WebM frames. This is not a guarantee of every browser codec.
 
 Final correction: legacy in-app help said 60 undo snapshots; corrected to the implemented 200. The earlier 21-scene performance results above remain environment-specific. AAC encoding was unavailable; video-only fallback is explicit. Hindi/Urdu installed speech voices, exact audible narration sync, real screen-reader speech and paid AI endpoint calls remain unverified in this environment. Automated canvas screenshots can appear black although saved video renders correctly.
+
+
+## Milestone 11 — export and whole-studio audit (2026-11-30)
+
+The memory fixture was newly defined because the historical 21-scene project was not available: alternate the two Journey Story scenes 21 times, set each duration to 1 second, validate, export at 1080p/30fps/8Mbps without audio (630 frames). Sample performance.memory.usedJSHeapSize every 10ms. No forced GC; these are JS heap samples, not total browser/GPU/Blob memory.
+
+| Three repeated runs | Peak JS heap, decimal MB | Export seconds |
+| --- | --- | --- |
+| Original in-memory muxing | 31.26, 131.26, 215.85 | 12.6431, 12.5404, 12.6311 |
+| Incremental Blob muxing | 32.86, 29.54, 31.57 | 12.5921, 12.6561, 12.6257 |
+
+Streaming runs preceded the paired original runs; GC/order affect peaks. A separate first-run baseline was 32.31MB/12.448s versus the scratch-copy prototype 31.74MB/12.2703s. The prior 120.1MB/44.5s environment was not reproduced, so these results do not establish an exact reduction from that historical peak. Repeated exports show substantially less JS-heap growth with incremental muxing; single-run improvement is modest. The complete movie still occupies browser-managed storage.
+
+For this fixture the encoded H.264 media payload was byte-for-byte identical (20,476,558 bytes). The new container is 8 bytes larger, moves moov metadata to the end, and is not fast-start. Browser decode verified 21 seconds at 1920x1080 and a seek to 20.9 seconds.
+
+The pass covers all twelve templates, 30-scene editing and 31-scene rejection, single/empty projects, zoom limits, route/overlay/caption editing, invalid-caption atomicity, persistence, undo boundaries, mobile layout and export control locking. Long unbroken overlay tokens are wrapped and ellipsized; long titles have a two-line budget. Shortening a scene clamps timings/captions. JSON import accepts a UTF-8 BOM, reports missing structures clearly, and replaces duplicate IDs. No new runtime dependency or remote map asset was added.
+
+Environment exclusions remain: AAC-in-MP4, audible Hindi/Urdu TTS, real AI-provider requests and screen-reader speech. Device-specific font rendering, native/GPU memory and sustained thermal performance require device testing.
