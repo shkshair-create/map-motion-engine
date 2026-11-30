@@ -1,6 +1,6 @@
 # Map Motion Engine
 
-A local-first, cinematic documentary map studio. Plain static HTML, CSS and JavaScript: no build step, no backend, no required API keys, no runtime CDN/font/map requests and no required account. Hosting is replaceable. Download index.html and use it on another static host unchanged, or open it locally in a capable browser.
+A local-first, cinematic documentary map studio. Plain static HTML, CSS and JavaScript: no build step, no backend, no required API keys, no runtime CDN/font/map requests and no required account. Hosting is replaceable. Download index.html plus natural-earth-ii-50m.png for realistic scenes and use them on another static host unchanged, or open locally in a capable browser.
 
 **Studio:** https://shkshair-create.github.io/map-motion-engine/
 
@@ -12,7 +12,7 @@ A local-first, cinematic documentary map studio. Plain static HTML, CSS and Java
 4. Play project to see every scene in order. Pause/Resume preserves time; Stop resets to the edited scene. Preview pauses when offscreen or the tab is hidden.
 5. Export video, then use the download link. Always export Scene JSON as your portable editable backup.
 
-## Twelve editable templates
+## Thirteen editable templates
 
 | Template | Demonstration |
 | --- | --- |
@@ -28,6 +28,7 @@ A local-first, cinematic documentary map studio. Plain static HTML, CSS and Java
 | Empire Timeline | Editable historical-region timeline; illustrative stages, not reconstructed frontiers. |
 | Trade Route Story | Five-stop Asia route with editable stage labels and timeline. |
 | Campaign Timeline | Editable campaign-route timeline; illustrative geography, not historical frontiers. |
+| Scale Comparison Story | Five-scene vibrant explainer: opening, realistic Chile zoom and distance bracket, equal-scale Chile/India silhouettes, illustrative red area reveal, closing. |
 
 Gallery thumbnails render from the same scene engine, update only while in view, and stop during preview/export. Reduced-motion preference makes thumbnails static.
 
@@ -230,7 +231,7 @@ window.MapMotionEngine exposes getProject() (deep clone), loadProject(raw) (vali
 
 ## Run / move / deploy
 
-index.html contains the complete application, map data, CSS and vendored muxer. Copy it unchanged to any static host; no hardcoded hosting origin or runtime path fetches. GitHub Pages is configured from main / root today, but is not required by the code. No package install is needed. System fonts are used. Opening locally works where the browser exposes required APIs; video encoders generally require a secure context (HTTPS or a local trusted context). JSON editing and rendering remain available without WebCodecs.
+index.html contains the complete application, vector map data, CSS and vendored muxer. Realistic scenes additionally use the same-directory natural-earth-ii-50m.png. Copy it unchanged to any static host; no hardcoded hosting origin. Realistic scenes lazy-load natural-earth-ii-50m.png from the same directory. GitHub Pages is configured from main / root today, but is not required by the code. No package install is needed. System fonts are used. Opening locally works where the browser exposes required APIs; video encoders generally require a secure context (HTTPS or a local trusted context). JSON editing and rendering remain available without WebCodecs.
 
 ## Source credits and licenses
 
@@ -308,7 +309,7 @@ Native labeled form controls and keyboard buttons support tab navigation. Planne
 - Four additional editable, explicitly illustrative starters: Hijra Journey, Empire Timeline, Trade Route Story and Campaign Timeline. Replace chronology, labels and statistics with researched content.
 - Geographic crops: Arabia, Levant, Persia and Mesopotamia, in addition to world/globe, India, Middle East, Africa, Europe and Asia. All map artwork uses embedded Natural Earth geometry. These crops are not reconstructed historical borders.
 - 455 offline place entries with rounded coordinates; 448 include source Urdu/Hindi name variants. Derived from Natural Earth 50m populated places (public domain): https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_populated_places.geojson . Names/coordinates are approximate and require editorial review.
-- Six-step Studio tour, 12-project gallery, optional nearest-place click snapping within 3 degrees, scene-relative timing controls and 200-step undo/redo. Autosave is local and can fail on browser quota; export JSON as a backup.
+- Six-step Studio tour, 13-project gallery, optional nearest-place click snapping within 3 degrees, scene-relative timing controls and 200-step undo/redo. Autosave is local and can fail on browser quota; export JSON as a backup.
 - 720p/1080p/1440p export at 30 fps; 4/8/16 Mbps quality controls, custom filename, progress and estimated remaining time. Renderer stays 1920×1080 and export scales to the selected resolution. 1440p therefore adds output pixels, not additional map-source detail.
 - Native WebCodecs H.264 support is checked for the exact dimensions/bitrate. MP4 encoding is deterministic; WebM compatibility mode records in real time and is video-only. Keep the tab and preview visible for WebM. Availability is browser-dependent.
 - Installed offline voice picker with language labels. Per-scene narration estimates a speaking rate, starts at scene boundaries and is cancelled at scene end; preview controls pause/resume/stop speech. TTS is never included in export. Import recorded narration for exact timing and AAC export where supported.
@@ -376,7 +377,7 @@ AAC encoding, installed voice languages and H.264 support depend on the browser/
 
 ## Final roadmap verification — 29 November 2026
 
-All 12 templates loaded, rendered at fixed sample times, and passed JSON serialization/validation round trips on the deployed app. Scene add/duplicate/reorder/delete and undo/redo passed with normal browser event timing. All five route styles and six particle modes rendered without exceptions; Urdu, Arabic and Hindi caption strings passed renderer tests. Desktop and 390px iframe layout checks found no horizontal overflow.
+In the earlier 12-template pass, all starters loaded, rendered at fixed sample times, and passed JSON serialization/validation round trips on the deployed app. Scene add/duplicate/reorder/delete and undo/redo passed with normal browser event timing. All five route styles and six particle modes rendered without exceptions; Urdu, Arabic and Hindi caption strings passed renderer tests. Desktop and 390px iframe layout checks found no horizontal overflow.
 
 Fresh downloadable samples: a 4-second 720p deterministic H.264 MP4 Globe Opener (3,897,147 bytes) and a forced MediaRecorder WebM. Independent video inspection confirmed globe rotation, no visible clipping in that sample, route/text/watermark and decodable non-black WebM frames. This is not a guarantee of every browser codec.
 
@@ -396,7 +397,47 @@ Streaming runs preceded the paired original runs; GC/order affect peaks. A separ
 
 For this fixture the encoded H.264 media payload was byte-for-byte identical (20,476,558 bytes). The new container is 8 bytes larger, moves moov metadata to the end, and is not fast-start. Browser decode verified 21 seconds at 1920x1080 and a seek to 20.9 seconds.
 
-The pass covers all twelve templates, 30-scene editing and 31-scene rejection, single/empty projects, zoom limits, route/overlay/caption editing, invalid-caption atomicity, persistence, undo boundaries, mobile layout and export control locking. Long unbroken overlay tokens are wrapped and ellipsized; long titles have a two-line budget. Shortening a scene clamps timings/captions. JSON import accepts a UTF-8 BOM, reports missing structures clearly, and replaces duplicate IDs. No new runtime dependency or remote map asset was added.
+That earlier pass covered the then-twelve templates, 30-scene editing and 31-scene rejection, single/empty projects, zoom limits, route/overlay/caption editing, invalid-caption atomicity, persistence, undo boundaries, mobile layout and export control locking. Long unbroken overlay tokens are wrapped and ellipsized; long titles have a two-line budget. Shortening a scene clamps timings/captions. JSON import accepts a UTF-8 BOM, reports missing structures clearly, and replaces duplicate IDs. No new runtime dependency or remote map asset was added.
 
 Environment exclusions remain: AAC-in-MP4, audible Hindi/Urdu TTS, real AI-provider requests and screen-reader speech. Device-specific font rendering, native/GPU memory and sustained thermal performance require device testing.
 Final polished-code fixture: 32.85 MB sampled JS heap and 13.4406 seconds for 21 scenes/630 frames (single run). UI MP4 download was visually verified with map art, route, pins and titles. Thirty-scene synchronous load/edit measured 1.6/0.8 ms; preview first animation frame 26.1 ms; one 30,449-character autosave write 0.1 ms. Refresh restoration, 200 undo/redo boundaries and local WAV import/removal passed. These observations are not device-wide guarantees.
+
+
+## Milestone 12 — colorful map explainers
+
+### Distance and shape overlays
+
+Section **08 / Distance & shape scale** adds a luminous great-circle line or bracket between editable longitude/latitude endpoints. Haversine runs locally with mean Earth radius 6,371.0088 km; labels show rounded kilometers and miles (1 mile = 1.609344 km). Endpoint distance is not road, coastline or border length. Appearance shares Extras start/reveal duration.
+
+Side-by-side comparison uses embedded Natural Earth country polygons, editable labels and a common kilometers-per-pixel factor. Each country uses a locally centered azimuthal equidistant projection: radial distances from its projection center are true; shape edges can distort. This is not an equal-area projection or survey measurement. North/south endpoint labels use haversine. The left silhouette uses the red accent for emphasis.
+
+```json
+{"distance":{"a":[-69.5,-17.5],"b":[-67.3,-55.5],"style":"bracket"},"shapeCompare":{"left":"Chile","right":"India","leftLabel":"CHILE","rightLabel":"INDIA"},"baseMap":"realistic"}
+```
+These are optional fields inside scene.extras, not a complete project. Export template 13 for a full editable example.
+
+### Land, Water and greenery
+
+Theme offers **Edutainment / Vibrant blue** and **Edutainment / Earth & teal**, alongside the original four palettes. Template 13 defaults vibrant; all other twelve starters default documentary red. Any project can switch themes. Land & Water provides Water, Land base and Land highland/dry tone controls, plus Lush Green and Natural Earthy presets. These are project-wide, live-editable, undoable Scene JSON values. `theme.water` and `theme.highland` are #RRGGBB colors; `theme.mapStyle` is plain, vibrant or earth. Older v1 files receive defaults.
+
+Stylized greenery uses a green-to-earth decorative gradient clipped to Natural Earth polygons, not inferred elevation, vegetation or desert data. Realistic mode keeps the raster’s natural land/water colors and actual shaded-relief appearance, unaffected by these tint controls.
+
+### Realistic Natural Earth base
+
+Scene land map in section 08 selects vector or realistic. **natural-earth-ii-50m.png** is **2048 × 1024, 2,713,112 bytes**. It derives from Natural Earth II 50m shaded relief and water, version 3.2.0, source TIFF 10800 × 5400. The 88,903,451-byte official ZIP was decoded locally; a 4×4 average downsample was further normalized when saved. Smaller resolution improves loading/export memory but loses fine terrain detail at strong zoom. It is idealized natural land cover and bathymetry, not live or commercial satellite imagery.
+
+Source: https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-2/
+Download: https://naturalearth.s3.amazonaws.com/50m_raster/NE2_50M_SR_W.zip
+Natural Earth data is public domain: https://www.naturalearthdata.com/about/terms-of-use/
+
+The raster lazy-loads only when a realistic scene is rendered, from the same repo/directory; no CDN/tiles/map service. MP4 waits for it before encoding. Flat world/regional/India maps use their existing projection and camera with vector outlines, pins, routes and annotations above the image. Rotating globe deliberately falls back to vector; the UI states this limitation. Generalized 110m outlines can differ from raster coasts. Keep the PNG beside index.html when moving the site; vector-only use still needs just the HTML.
+
+### Verification on November 30, 2026
+
+- All 13 starters validated, serialized and rendered at start/mid/end after the final renderer update. Haversine check: one equatorial degree = 111.1950802335329 km; invalid endpoints rejected.
+- Editor smoke passed scene name/duration/title edits, distance coordinates/style, country/label selection, greenery, live Water edit and undo/redo, Scene JSON field preservation, duplicate/reorder/delete and preview pause/stop.
+- Live 390px iframe: new distance/country controls and Land & Water fit; document scroll width equals client width (375 CSS px after the scrollbar). Fixed an initially overflowing cookbook paragraph.
+- Exported the final five-scene template end to end: H.264 MP4, 1920×1080,30fps,22seconds,660frames,4Mbps setting,10,843,192 bytes. Downloaded-file visual inspection confirmed realistic relief zoom with pin and route,4,230km/2,628mi bracket,red Chile/yellow India comparison,animated yellow route on red Africa,and closing. No black frames or clipped/unreadable labels detected. The first 8Mbps demo exceeded the task download limit,so the delivered 1080p demo uses4Mbps.
+- Fixed invisible red-on-red expansion route by using a contrasting yellow route over expansion scenes. Fixed missing initial mounting of section08.
+- Static resource audit: no new script/CDN/font/tile dependencies; realistic PNG is requested from the same origin. AI remains optional and user-key-only; no provider call or purchase was made.
+- Not attempted: AAC audio-in-MP4,Hindi/Urdu audible TTS,real AI calls or screen-reader speech audits. Realistic-globe fallback,projection distortion and compressed-raster tradeoffs are documented above.
