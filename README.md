@@ -459,3 +459,61 @@ Import a voice recording under **AI / Audio / Captions** (up to 8 MB), then open
 ### Verification scope
 
 The narration-sync pass checks the thirteen templates, editor timing/captions and JSON, undo/redo, imported WAV decoding, phone-width layout and a complete video-only MP4 export. Listening accuracy on the owner's device remains the final check. AAC audio-in-MP4, audible Hindi/Urdu TTS, screen-reader speech audits and real AI-provider calls are deliberately not attempted in this environment.
+
+
+## Record TTS to narration — experimental (December 1, 2026)
+
+Browser speech preview is not itself an exportable audio track. This feature offers a small, permission-based way to turn locally installed TTS into an **auditionable recording**, where the OS/browser can capture that output. It is deliberately experimental: hearing speech from the speakers does **not** prove that the shared tab contains it. For premium Hindi/Urdu geography or Islamic-content narration, a carefully recorded human voice remains the dependable quality path. Pronunciation of names, Arabic phrases and religious quotations needs human review; no voice quality comparison was audible in this development environment.
+
+### Workflow
+
+1. Stop preview/export. Under **AI / Audio / Captions**, enter and apply each scene's narration text, language and local voice. The new **Installed Hindi / Urdu voices and setup guide** lists local voices exposed by the browser. Missing matching voices stop capture rather than silently substituting another language or a network voice.
+2. Choose **This tab audio (try first)**, then **Record project TTS narration**. In the browser's sharing picker choose **this engine tab**, enable **Share tab audio**, and approve. The app cannot silently select a tab or bypass permission. Choosing a different tab can capture unrelated audio, so inspect the picker carefully.
+3. If tab capture is silent, try **Entire screen + system audio (if offered)**. System TTS may be outside the tab mixer. System audio support depends on the OS/browser and is not guaranteed. System capture records **all computer sounds**: close private media/calls and silence notifications first. No screen video is saved by this feature, but screen-sharing permission is required to obtain the audio stream.
+4. Keep the engine visible and the shared tab unmuted; do not play other media. There is no capture-to-speakers monitoring loop. Recording speaks the full scene sequence on its existing schedule; empty scenes remain silent and speech is stopped at scene boundaries. Shorten text or lengthen scenes if words are clipped. Startup latency and voice duration can vary; rate estimation is not word alignment.
+5. The audio-only WebM/Opus result is decoded locally. Empty/undecodable/silent audio is rejected. A non-silent signal could still be another sound, **not narration**. Listen in the review player for actual speech, pronunciation, missing words, echo and alignment, then explicitly choose **Use reviewed recording as narration**. Previous imported audio is kept until then. Cancel, early stop-sharing, hidden engine, capture errors or changed project discard the result rather than replacing audio.
+6. The result uses the existing embedded project audio and waveform timeline. Export Scene JSON to keep it. Capture is capped at **8 MB / 10 minutes**; existing scene-duration limits still apply. Leading/trailing and between-scene silence is not trimmed, preserving the project time origin and scene offsets. Check the waveform against scene starts after capture.
+7. **MP4 narration requires AAC encoding support.** If AAC is unavailable, MP4 may be video-only. Enable **Use WebM compatibility mode (real-time, imported audio included)** in the studio to preserve narration as Opus audio instead. Keep the studio/canvas visible throughout real-time WebM export. Existing codec support and export warnings remain authoritative.
+
+No microphone is requested, no voice/model assets are downloaded, no audio is uploaded, and no new runtime dependency or external request is added by this feature. Display video tracks are retained only for the sharing session and stopped with all audio tracks on cleanup. The recorded file contains only the audio track. Browser permission is requested on each attempt.
+
+### Device and voice notes
+
+- Target: **desktop Chrome / Edge over HTTPS**. The capture API's presence alone does not promise audio or TTS capture. System-audio availability differs across Windows, macOS and Linux. Neither tab TTS capture nor a system-audio option has been established for every platform.
+- **Chrome on Android does not support display capture**, so this recording route is not an Android solution. Local speech preview and importing an independently recorded narration remain available where supported. Other mobile browsers are not claimed as supported.
+- Windows: Settings → Time & language → Speech → Add voices, or Language & region → Language options → Speech. Android: Accessibility or General management → Text-to-speech output → preferred engine → install voice data. Download Hindi/Urdu offline data if offered, restart the browser, then refresh the installed-voice list. Menus, language packs and browser exposure vary; an installed OS voice, especially Urdu, may still be unavailable to browser speech. Installation is outside this app and may need an OS download. Only voices flagged local by the browser are used.
+- Audio cannot be heard in this development environment. Availability checks are not pronunciation/quality certification. Use the owner's device and headphones/speakers for final approval; avoid loudspeaker-to-microphone loopback because it introduces room noise and echo.
+
+### Research and choice
+
+| Path | Evidence and tradeoff | Decision |
+| --- | --- | --- |
+| Native browser speech | The Web Speech synthesis interfaces expose controls, utterances, voices and events, not PCM, an AudioNode or a MediaStream. Web Audio cannot directly connect to this speech output. | Keep local preview; no claim of direct speech export. |
+| Display-audio capture + browser recording | A user-selected display stream may include audio. Desktop Chrome exposes tab/system sharing controls, but audio is optional and source/OS dependent. Nothing in those controls guarantees that system TTS enters the tab mixer. | Added as a tiny experimental convenience, with validation, explicit audition and imported-voice fallback. |
+| Piper neural WASM | Current Piper engine is GPL-3.0; archived rhasspy/piper was MIT. Hindi and Urdu voices exist, but each voice's own card matters. Hindi Pratham medium model: 63,516,050 bytes plus 4,970-byte config; its card cites a CC-BY-NC-SA dataset. Urdu Fasih medium v2 model: 64,832,023 bytes plus 3,237-byte config, card MIT. One example WASM phonemizer distribution totals 18,833,175 bytes before ONNX runtime/model. Those two models plus that phonemizer alone exceed 147 MB, excluding runtime/configs. | Not bundled: substantial mobile/download/memory cost and per-voice license review. No unsupported claim that neural quality is worse than a human or installed system voice. |
+| eSpeak NG / Emscripten | GPL-3.0-or-later, supports Hindi and Urdu. Upstream describes clear formant speech as less natural/smooth than larger recorded-speech synthesizers. One full Emscripten distribution has 603,777-byte JS and 19,099,765-byte language data; a reduced build could differ. | Not bundled for the premium narration bar; no listening test was performed. |
+| Other browser built-ins | Canvas/WebCodecs export can mix already-decoded audio but cannot manufacture native speech PCM. Microphone capture can record a human, not directly intercept system TTS; acoustic loopback is a poor quality fallback. Extension-only capture APIs would require an extension rather than these static files. | Keep external human recording/import as the robust fallback. |
+
+A self-hosted WASM engine could be lazy-loaded from this repository and work without a remote inference service once all assets are available locally. That is technically viable, not forbidden by static hosting. The exact complete Piper WASM + ONNX runtime bundle, performance and audible Hindi/Urdu quality were **not** established; the measured files above are examples/lower bounds, not a complete shipping bundle size. No third-party model, engine or license obligations were added to this app.
+
+Primary/reference sources inspected December 1, 2026:
+
+- Web Speech synthesis API / IDL: https://webaudio.github.io/web-speech-api/#tts-section
+- Chrome display-sharing controls and source hints: https://developer.chrome.com/docs/web-platform/screen-sharing-controls
+- Browser compatibility data: https://github.com/mdn/browser-compat-data/blob/main/api/MediaDevices.json
+- Piper current engine/license: https://github.com/OHF-Voice/piper1-gpl ; archived engine: https://github.com/rhasspy/piper
+- Hindi voice card: https://huggingface.co/rhasspy/piper-voices/blob/main/hi/hi_IN/pratham/medium/MODEL_CARD
+- Hindi file sizes: https://huggingface.co/api/models/rhasspy/piper-voices/tree/main/hi/hi_IN/pratham/medium
+- Urdu voice card: https://huggingface.co/rhasspy/piper-voices/blob/main/ur/ur_PK/fasih/medium/MODEL_CARD
+- Urdu file sizes: https://huggingface.co/api/models/rhasspy/piper-voices/tree/main/ur/ur_PK/fasih/medium
+- Example WASM phonemizer files: https://github.com/diffusionstudio/piper-wasm/tree/main/build
+- eSpeak design/license: https://github.com/espeak-ng/espeak-ng ; languages: https://github.com/espeak-ng/espeak-ng/blob/master/docs/languages.md
+- Example Emscripten distribution: https://github.com/echogarden-project/espeak-ng-emscripten
+
+### Verification boundary
+
+The shipped UI/guide and same-origin-only resource loading were checked live. All thirteen template factories loaded and rendered at time zero in the editor test. The new panel was inspected in an **isolated 390px UI preview**, not a full live-phone audit. The test browser exposed three English local voices, no Hindi/Urdu voices; the guide reported that correctly.
+
+Actual display capture was withheld by this browser context, so the real sharing picker, actual OS TTS capture, timing and audible output remain **unverified**. A substituted synthetic 440 Hz MediaStream (not screen capture, not speech) exercised recording → local WebM decode → review → attach → waveform. Mock tests confirmed denial/no-audio/missing-voice handling and rejection of silence, project changes and cancellation without a review candidate. These tests establish plumbing, not speech quality or successful native TTS capture.
+
+A complete 1920×1080 WebM compatibility export preserved the synthetic narration as Opus: exported audio decoded to two channels with nonzero PCM. A separate MP4 completed video-only because AAC was unavailable here. No audible listening, Hindi/Urdu pronunciation certification, real AI-provider request or purchase was performed. Final device check: use a short non-sensitive two-scene script, try tab then system audio if offered, audition it, attach it, export with a supported audio codec and listen to the downloaded video before relying on this workflow.
