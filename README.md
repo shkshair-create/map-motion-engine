@@ -441,3 +441,21 @@ The raster lazy-loads only when a realistic scene is rendered, from the same rep
 - Fixed invisible red-on-red expansion route by using a contrasting yellow route over expansion scenes. Fixed missing initial mounting of section08.
 - Static resource audit: no new script/CDN/font/tile dependencies; realistic PNG is requested from the same origin. AI remains optional and user-key-only; no provider call or purchase was made.
 - Not attempted: AAC audio-in-MP4,Hindi/Urdu audible TTS,real AI calls or screen-reader speech audits. Realistic-globe fallback,projection distortion and compressed-raster tradeoffs are documented above.
+
+## Narration sync timeline — December 1, 2026
+
+Import a voice recording under **AI / Audio / Captions** (up to 8 MB), then open the collapsible **Narration sync / audio timeline** in the studio. Multi-channel waveform peaks are decoded entirely locally with Web Audio `decodeAudioData`. No library, upload, waveform service, font, or runtime network dependency is added. An unsupported recording produces a decode warning; timing controls remain available.
+
+### Precise starts and listening workflow
+
+- Scene blocks and waveform use one seconds scale spanning the longer of the recording and scene sequence. Warnings explain a silent visual tail or audio truncated at project end; audio import does not automatically fit scene lengths.
+- Click/tap the waveform to preview audio and visuals from that position. Or move the **Playhead** slider (seek only) and press **Preview from playhead**. Imported-audio preview follows the media clock. A silent tail remains seekable and resumable after the recording ends. Pause/Resume and Stop retain their usual behavior; leaving the canvas/tab pauses preview.
+- Pause to edit. Drag a pink boundary, or choose a scene and enter its absolute **Scene start (seconds)** to 0.01s precision. Focus a boundary and use Left/Right (0.01s), or Shift+Left/Right (0.1s). Escape or pointer cancellation rolls an unfinished drag back.
+- A boundary changes only its two neighboring durations; their combined duration and overall project length stay fixed. Each scene stays within the existing 1–120s bounds. The first scene always starts at zero. Values outside the feasible interval are clamped and the applied value is shown.
+- Captions scale proportionally with their resized scene, including full-scene cues; later captions remain scene-relative. Element reveal timings are clamped within their scene.
+- Undo/Redo restores completed timing edits. JSON and local autosave preserve updated scene `duration` values; absolute starts are cumulative rather than redundant fields that could disagree. Export/import retains timings. Peaks are regenerated from embedded audio, not stored in JSON.
+- On a 390px screen, scroll the timeline horizontally or use the stacked scene picker and numeric entry. Collapse the panel when not needed.
+
+### Verification scope
+
+The narration-sync pass checks the thirteen templates, editor timing/captions and JSON, undo/redo, imported WAV decoding, phone-width layout and a complete video-only MP4 export. Listening accuracy on the owner's device remains the final check. AAC audio-in-MP4, audible Hindi/Urdu TTS, screen-reader speech audits and real AI-provider calls are deliberately not attempted in this environment.
