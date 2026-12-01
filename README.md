@@ -1,5 +1,21 @@
 # Map Motion Engine
 
+## v2.0.0 — vertical YouTube Shorts
+
+Choose **Composition aspect → YouTube Shorts · Portrait 9:16** before composing. The preview and template thumbnails follow the target aspect. Recommended: **1080 × 1920, 30 fps, Standard 8 Mbps**; **720 × 1280** is a smaller-file alternative. Existing landscape resolutions remain. Changing export resolution also switches preview aspect, rather than stretching a landscape composition.
+
+- Both deterministic H.264 MP4 and real-time WebM use the same composition. For imported narration when AAC encoding is unavailable, select **Use WebM compatibility mode** to retain Opus audio. Keep the studio visible and tab foregrounded during real-time recording.
+- Camera longitude/latitude and zoom survive aspect changes. Maps remain proportional; zoom 1 fits the narrow width. Use camera zoom for close-ups rather than expecting automatic cropping.
+- Portrait titles, meanings, stats, quotes, Hindi/Urdu/Arabic captions and pin labels use bounded text areas. Country comparisons and common-scale shapes stack vertically. Long text wraps and shrinks; exceptionally oversized text is ellipsized. Split long captions into short cues for readability. Check final exports against the target platform interface; margins do not guarantee clearance from every YouTube overlay.
+- All thirteen templates support both aspects, including opening and closing scenes. Loading a template preserves aspect. Scene JSON stores top-level `aspect: "portrait"` or `"landscape"`; older JSON defaults to landscape. Help displays the release version.
+
+### Validation and device checks
+
+All 13 templates were exercised in both aspects at every scene start/middle/end. Camera center and inverse projection checks covered zoom 1, 2 and 5. Downloaded 1080×1920 portrait and 1920×1080 landscape H.264 MP4s showed maps/routes and readable Hindi titles/Urdu captions, without blank frames or clipping. A 36-second portrait sampler covered all 18 starter scenes, distance labels, stacked comparisons and closing titles; comparison contrast findings prompted an opaque label strip. Portrait WebM downloads were checked with and without an imported local test tone; the compatibility export retained that tone. New controls fit a 390px viewport. No external runtime dependency or service was added.
+
+Test-browser canvas screenshots are black; visual inspection uses exported files instead. This does not certify every custom scene or device. AAC-in-MP4 audio, audible Hindi/Urdu TTS, real AI provider calls and screen-reader behavior were deliberately not tested. Review a short export on the target phone before producing a full video.
+
+
 A local-first, cinematic documentary map studio. Plain static HTML, CSS and JavaScript: no build step, no backend, no required API keys, no runtime CDN/font/map requests and no required account. Hosting is replaceable. Download index.html plus natural-earth-ii-50m.png for realistic scenes and use them on another static host unchanged, or open locally in a capable browser.
 
 **Studio:** https://shkshair-create.github.io/map-motion-engine/
@@ -58,7 +74,7 @@ Gallery thumbnails render from the same scene engine, update only while in view,
 
 ## Quality-first browser export
 
-The primary path is deterministic Canvas 2D rendering at fixed timestamps i/30, using VideoFrame + VideoEncoder to encode H.264 and an embedded MP4 muxer. Runtime preflight calls VideoEncoder.isConfigSupported for actual AVC configurations, rather than assuming API presence means codec support. Default: **1920×1080, 30 fps, 8 Mbps**; selectable 720p/1080p/1440p and 4/8/16 Mbps, video-only unless imported audio passes AAC support checks, with a small Map Motion Engine watermark in each frame.
+The primary path is deterministic Canvas 2D rendering at fixed timestamps i/30, using VideoFrame + VideoEncoder to encode H.264 and an embedded MP4 muxer. Runtime preflight calls VideoEncoder.isConfigSupported for actual AVC configurations, rather than assuming API presence means codec support. Default: **1920×1080, 30 fps, 8 Mbps**; selectable landscape 720p/1080p/1440p or portrait 720×1280/1080×1920 and 1–16 Mbps, video-only unless imported audio passes AAC support checks, with a small Map Motion Engine watermark in each frame.
 
 When H.264/WebCodecs is unavailable, or encoding fails at runtime, the app uses **MediaRecorder WebM** (VP9/VP8 as supported). The UI clearly announces this. MP4 is not universal. The fallback records in real time at a 30 fps target; actual pacing depends on browser/device load. Keep the canvas and tab visible for WebM; leaving them stops to a labeled partial file. Stop cancels offline MP4 without downloading an incomplete MP4, or finishes a partial WebM. The final download link remains available after automatic download is attempted.
 
@@ -310,7 +326,7 @@ Native labeled form controls and keyboard buttons support tab navigation. Planne
 - Geographic crops: Arabia, Levant, Persia and Mesopotamia, in addition to world/globe, India, Middle East, Africa, Europe and Asia. All map artwork uses embedded Natural Earth geometry. These crops are not reconstructed historical borders.
 - 455 offline place entries with rounded coordinates; 448 include source Urdu/Hindi name variants. Derived from Natural Earth 50m populated places (public domain): https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_populated_places.geojson . Names/coordinates are approximate and require editorial review.
 - Six-step Studio tour, 13-project gallery, optional nearest-place click snapping within 3 degrees, scene-relative timing controls and 200-step undo/redo. Autosave is local and can fail on browser quota; export JSON as a backup.
-- 720p/1080p/1440p export at 30 fps; 4/8/16 Mbps quality controls, custom filename, progress and estimated remaining time. Renderer stays 1920×1080 and export scales to the selected resolution. 1440p therefore adds output pixels, not additional map-source detail.
+- 720p/1080p/1440p export at 30 fps; 4/8/16 Mbps quality controls, custom filename, progress and estimated remaining time. The composition surface is 1920×1080 in landscape or 1080×1920 in portrait. Export scales to the selected resolution; 1440p adds pixels, not map-source detail.
 - Native WebCodecs H.264 support is checked for the exact dimensions/bitrate. MP4 encoding is deterministic; WebM compatibility mode records in real time and is video-only. Keep the tab and preview visible for WebM. Availability is browser-dependent.
 - Installed offline voice picker with language labels. Per-scene narration estimates a speaking rate, starts at scene boundaries and is cancelled at scene end; preview controls pause/resume/stop speech. TTS is never included in export. Import recorded narration for exact timing and AAC export where supported.
 - Skip link, visible focus rings, ARIA status/field labels, keyboard map editing, reduced-motion effects, malformed JSON rejection and bounded timing. Arrow keys move the keyboard placement cursor, Shift accelerates, Enter places using the chosen click mode. Coordinates remain editable as text.
