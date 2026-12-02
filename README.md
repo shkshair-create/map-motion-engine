@@ -1,5 +1,26 @@
 # Map Motion Engine
 
+## v2.1.0 — Script to Scenes (offline)
+
+1. Open **Script to Scenes** above the studio. Paste Roman Urdu / English (Latin), Hindi (Devanagari), or Urdu (Arabic script), one narration line per scene. Blank lines are skipped. Limits: 1–30 non-empty lines, 600 characters per line, 16,000 total. Split oversized lines rather than losing text.
+2. Choose any of the thirteen starters in **Draft template**, then **Review split / re-split from script**. The review shows source line numbers, estimated durations, language/direction and place matches. Latin defaults to English/LTR (including Roman Urdu), Devanagari to Hindi/LTR, Arabic script to Urdu/RTL. Mixed lines follow Arabic-script, then Devanagari precedence; correct the language in normal caption controls when needed.
+3. Review camera targets. Matching is deterministic, whole-name, Unicode-aware and local to the 455-place gazetteer, including stored Hindi/Urdu variants and common aliases such as Dilli, Bombay, Bangalore and Makkah. Longer overlapping names win. Multiple distinct places and common shared names such as Hyderabad require review instead of an automatic choice. This is not geocoding or linguistic understanding: the gazetteer is finite and ambiguity warnings are not exhaustive. Each scene has a full place dropdown; for unknown places, edit camera coordinates afterwards.
+4. **Replace project with reviewed draft** opens a normal editable project. A confident target centers a world camera (or the globe for a globe starter); unmatched/ambiguous lines keep the previous scene view, initially the starter opening view. The starter supplies palette, map art, particles, camera easing and timing style; example routes, counters and story/comparison overlays are cleared, not presented as facts from the script. Every line becomes narration plus a full-duration caption. Estimated duration is the larger of words / 2.4 or Unicode characters / 14, plus 0.5 seconds, rounded up to tenths and bounded to 2–120 seconds. Adjust duration/captions in the editor.
+5. Composition aspect is retained: choose portrait for Shorts or landscape. Import recorded narration afterwards; draft durations become the initial waveform boundaries. Move neighboring boundaries with the existing sync controls for exact timing.
+6. Save **Scene JSON**. It preserves editable scenes, aspect and optional audio, plus top-level `scriptToScenes` version 1: editable source text, starter name and original line/scene-ID/place associations. Manual scene edits remain authoritative; the original split is provenance, not a second timeline. Source edits are saved with a built project. Re-split reviews the current source; building again deliberately replaces all scenes/manual edits and removes attached audio. Save a JSON backup first. Browser-local autosave also retains script metadata.
+
+The feature needs no AI, API key, network service or new runtime dependency. Optional user-key AI remains separate and is never called by this flow. Help displays **v2.1.0**. Natural Earth map art remains same-origin/public-domain; the prior watermark-removal change is preserved.
+
+### v2.1.0 verification and limits
+
+Live checks covered Roman Urdu, Hindi and Urdu detection; whole-name and alias matches; unmatched fallback and multi-place review; manual camera correction; empty/overlong input; editable scene names/durations; fresh rebuilding; save/import through the normal JSON handlers; and script metadata validation. An imported local test WAV decoded into the waveform with initial boundaries at 0, 3.2, 6.0 and 8.2 seconds. Moving the first boundary to 3.3 changed only its neighboring scene durations (3.3 / 2.7 / 2.2); JSON preserved them. No AAC-in-MP4 check was performed.
+
+All thirteen original templates passed schema validation and scene start/middle/end draw checks in both aspects (18 scenes per aspect, 108 draw checks). Downloaded script-built H.264 MP4s were inspected end to end: 1920×1080 landscape and 1080×1920 portrait, 8.2 seconds, visible maps and all three Roman Urdu captions, without blank frames or clipping. These are sampled workflows, not certification of every custom scene or device.
+
+The live panel was exercised in a 390px iframe viewport: inputs, review targets and build controls stayed within the panel without horizontal overflow. A fresh load restored script metadata/source from browser-local autosave. Main-world resource timing showed only the same-origin Natural Earth PNG and zero external resource requests during the tested load (no optional provider call was made).
+
+Test-browser canvas screenshots are black; video checks use exported files, and editor checks use DOM/JSON state. AAC-in-MP4 audio, audible TTS, real AI-provider calls and screen-reader audits remain intentionally owner-device-only. Review pronunciation, target-device codecs and final composition on the intended phone.
+
 ## v2.0.0 — vertical YouTube Shorts
 
 Choose **Composition aspect → YouTube Shorts · Portrait 9:16** before composing. The preview and template thumbnails follow the target aspect. Recommended: **1080 × 1920, 30 fps, Standard 8 Mbps**; **720 × 1280** is a smaller-file alternative. Existing landscape resolutions remain. Changing export resolution also switches preview aspect, rather than stretching a landscape composition.
