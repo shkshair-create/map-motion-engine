@@ -1198,6 +1198,7 @@ var Mp4Muxer = (() => {
     }
     chunk.written.splice(index + 1, 0, section);
     if (index === -1 || chunk.written[index].end < section.start)
+
       index++;
     while (index < chunk.written.length - 1 && chunk.written[index].end >= chunk.written[index + 1].start) {
       chunk.written[index].end = Math.max(chunk.written[index].end, chunk.written[index + 1].end);
@@ -1984,7 +1985,7 @@ if(H>W){ctx.restore();paintPortrait(s,t);return}
 s.locations.forEach((p,i)=>{let n=s.locations.length,z=clamp(progress(s,'pins',t)*Math.max(1,n)-i);if(!z)return;let loc=xy(p.lon,p.lat,s);if(s.map==='globe'&&loc[2]<0)return;let [x,y]=loc,drop=reduced?0:(1-ease(z,'out'))*100;ctx.save();ctx.translate(x,y-drop);ctx.globalAlpha=z;ctx.strokeStyle=project.theme.accent;ctx.fillStyle=project.theme.accent;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();ctx.fillStyle=project.theme.text;ctx.font='600 24px system-ui';labelText(p.name,rtl(p.name)?-30:30,0,24);ctx.font='15px system-ui';ctx.fillStyle='#c9ccd6';labelText(p.label,rtl(p.label)?-30:30,25,15);ctx.restore()});ctx.restore();
 let pp=progress(s,'particles',t);if(s.particles!=='none'&&pp){ctx.save();ctx.globalAlpha=pp*.4;ctx.fillStyle='#f1f4fa';for(let i=0;i<70;i++){let particleTime=reduced?0:t,speed=s.particles==='rain'?350:s.particles==='snow'?40:s.particles==='embers'?-45:9,x=((i*113.73+(s.particles==='dust'?particleTime*9:0))%W),y=((i*77.93+particleTime*speed)%H+H)%H,size=s.particles==='stars'?1.5:s.particles==='snow'?3:2;ctx.beginPath();if(s.particles==='rain'){ctx.strokeStyle='#b9d6e7';ctx.lineWidth=1;ctx.moveTo(x,y);ctx.lineTo(x-7,y+24);ctx.stroke()}else if(s.particles==='clouds'){ctx.globalAlpha=pp*.022;ctx.ellipse(x,y,130,40,0,0,Math.PI*2);ctx.fill()}else{ctx.fillStyle=s.particles==='embers'?'#ff8344':'#f1f4fa';ctx.arc(x,y,size,0,Math.PI*2);ctx.fill()}}ctx.restore()}
 let grad=ctx.createLinearGradient(0,H*.4,0,H);grad.addColorStop(0,'#05060900');grad.addColorStop(1,'#050609ee');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);let tp=progress(s,'title',t);ctx.save();ctx.globalAlpha=tp;ctx.fillStyle=project.theme.text;textWrap(s.overlays.title,95,785+(reduced?0:(1-ease(tp,'out'))*35),1450,72,800,2);ctx.restore();let mp=progress(s,'meaning',t);if(s.overlays.meaning&&mp){ctx.save();ctx.globalAlpha=mp;ctx.fillStyle=project.theme.accent;ctx.fillRect(95,920,6,64);ctx.fillStyle='#11151de8';ctx.fillRect(101,920,Math.min(1600,ctx.measureText(s.overlays.meaning).width+100),64);ctx.fillStyle=project.theme.text;textWrap(s.overlays.meaning,125,960,1530,25,500);ctx.restore()}
-let sp=progress(s,'stat',t),stat=s.overlays.stat;if(stat.label&&sp){ctx.save();ctx.globalAlpha=sp;ctx.fillStyle='#0b0e16df';ctx.fillRect(95,105,720,270);ctx.fillStyle=project.theme.accent;ctx.fillRect(95,105,5,270);ctx.fillStyle=project.theme.text;ctx.font='800 105px system-ui';ctx.fillText(Math.round(stat.from+(stat.to-stat.from)*ease(sp,'out')).toLocaleString('en-US')+stat.suffix,135,260,640);textWrap(stat.label,140,325,630,26,600);ctx.restore()}
+let sp=progress(s,'stat',t),stat=s.overlays.stat;if(stat.label&&sp){ctx.save();ctx.globalAlpha=sp;ctx.fillStyle='#0b0e16df';ctx.fillRect(95,105,720,270);ctx.fillStyle=project.theme.accent;ctx.fillRect(95,105,5,270);ctx.fillStyle=project.theme.text;ctx.font='800 105px system-ui';ctx.fillText(statText(stat,sp),135,260,640);textWrap(stat.label,140,325,630,26,600);ctx.restore()}
 paintExtras(s,t);ctx.fillStyle='#c1c5cf';ctx.font='17px monospace';ctx.fillStyle='#ffffff9c';ctx.font='18px system-ui';ctx.textAlign='right';ctx.textAlign='left';ctx.strokeStyle='#ffffff30';ctx.strokeRect(30,30,W-60,H-60)}
 function at(time){let sum=0;for(let i=0;i<project.scenes.length;i++){let s=project.scenes[i];if(time<sum+s.duration||i===project.scenes.length-1)return {s,index:i,t:Math.min(s.duration,time-sum)};sum+=s.duration}}
 function clock(t){return Math.floor(t/60).toString().padStart(2,'0')+':'+Math.floor(t%60).toString().padStart(2,'0')}
@@ -2194,7 +2195,7 @@ function paintPortrait(s,t){
  if(e.comparison){['left','right'].forEach((key,i)=>{let q=e.comparison[key],y=290+i*480;portraitPanel(60,y,960,440);ctx.save();ctx.beginPath();ctx.rect(90,y+20,900,290);ctx.clip();ctx.translate(90,y+20);ctx.scale(900/W,900/W);ctx.translate(0,-H/2+165*W/900);paintCountries({...s,map:q.map,region:'all',extras:{}},t);ctx.restore();ctx.fillStyle='#080e19';ctx.fillRect(65,y+310,950,130);ctx.fillStyle=text;portraitText(q.name,90,y+330,480,85,38,750);portraitText(Math.round(q.value*ease(clamp(t/s.duration*1.5),'out')).toLocaleString('en-US')+q.suffix,590,y+330,390,85,48,800)})}
  if(e.badge&&e.badge!=='none'){ctx.fillStyle=accent;ctx.beginPath();ctx.arc(970,280,25,0,Math.PI*2);ctx.fill()}
  ctx.restore();let sp=progress(s,'stat',t),stat=s.overlays.stat;
- if(stat.label&&sp){ctx.save();ctx.globalAlpha=sp;portraitPanel(60,270,960,220);portraitText(Math.round(stat.from+(stat.to-stat.from)*ease(sp,'out')).toLocaleString('en-US')+stat.suffix,90,292,900,110,86,800);portraitText(stat.label,90,410,900,65,32,600);ctx.restore()}
+ if(stat.label&&sp){ctx.save();ctx.globalAlpha=sp;portraitPanel(60,270,960,220);portraitText(statText(stat,sp),90,292,900,110,86,800);portraitText(stat.label,90,410,900,65,32,600);ctx.restore()}
  ctx.save();ctx.globalAlpha=progress(s,'title',t);ctx.fillStyle=text;portraitText(s.overlays.title,65,1320+(reduced?0:(1-ease(progress(s,'title',t),'out'))*35),950,225,72,800);ctx.restore();
  if(s.overlays.meaning&&progress(s,'meaning',t)){ctx.save();ctx.globalAlpha=progress(s,'meaning',t);portraitPanel(60,1565,960,100);portraitText(s.overlays.meaning,85,1580,910,74,32,500);ctx.restore()}
  for(let q of s.captions||[]){if(t<q.start||t>q.end)continue;portraitPanel(60,1690,960,135);portraitText(q.text,85,1705,910,105,42,650)}
@@ -2307,6 +2308,47 @@ $('scriptBuild').onclick=()=>{if(playing||recording||exportJob)return;if(!review
 const oldRefresh=refresh;let lastProject=null;refresh=function(){oldRefresh();if(lastProject!==project){lastProject=project;let m=project.scriptToScenes;$('scriptSource').value=m?.text||'';$('scriptTemplate').value=m?.template||'Journey Story';invalidate();if(m)$('scriptStatus').textContent='Saved script restored with '+m.lines.length+' original split lines. Editor scenes may have manual edits; re-split and build replaces them.'}};
 const oldLock=lock;lock=function(on){oldLock(on);panel.querySelectorAll('input,textarea,select,button').forEach(e=>e.disabled=on);if(!on)$('scriptBuild').disabled=!review};
 let guide=document.createElement('details');guide.open=true;let summary=document.createElement('summary');summary.textContent='Script to Scenes / v2.1.0';let how=document.createElement('p');how.textContent='Paste one narration line per scene in Script to Scenes above the studio. Choose a starter and review the split. Blank lines are ignored; exact whole-name gazetteer matches include Hindi/Urdu variants and common Latin aliases. Multiple matches are flagged: choose a camera or keep the previous view. Build replaces scenes and audio, keeping aspect. Edit captions/cameras/durations normally, import narration for waveform sync, and save JSON for the source script and original split. Re-split reviews editable source again; rebuilding does not preserve manual edits. No AI or provider is used.';guide.append(summary,how);$('help').querySelector('.panel').append(guide);$('appVersion').textContent='Map Motion Engine v2.1.0 · Script to Scenes';
+refresh();
+})();
+
+
+/* v2.2.0: deterministic stat formatting and independently timed date badges. */
+function statText(stat,p){
+ const decimals=[0,1,2,3].includes(stat.decimals)?stat.decimals:0;
+ const q=reduced?1:clamp(p),k=stat.easing==='linear'?q:ease(q,'out');
+ const value=q>=1?stat.to:stat.from+(stat.to-stat.from)*k;
+ return (stat.prefix||'')+new Intl.NumberFormat('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:decimals,useGrouping:stat.grouping!==false}).format(Object.is(value,-0)?0:value)+(stat.suffix||'');
+}
+(function initDataBadges(){
+const box=document.createElement('details');box.open=true;box.id='dataBadges';
+box.innerHTML='<summary>Animated stats & date badges · v2.2.0</summary><p>Count from/to, label, suffix and Stat timing are in Titles & data / Animation timing. Blank stat label hides the counter. Dates are editorial text, not a historical fact lookup.</p><label>Stat prefix<input id="statPrefix" maxlength="20" dir="auto"></label><label>Decimal places<select id="statDecimals"><option>0</option><option>1</option><option>2</option><option>3</option></select></label><label>Number grouping<select id="statGrouping"><option value="yes">1,000</option><option value="no">1000</option></select></label><label>Count easing<select id="statEase"><option value="out">Ease out</option><option value="linear">Linear</option></select></label><label>Date badge text<input id="dateText" maxlength="40" dir="auto" placeholder="622 CE / ۶۲۲ عیسوی"></label><div class="row"><label>Date appears at (seconds)<input id="dateStart" type="number" min="0" step="0.1"></label><label>Date visible for (seconds)<input id="dateDuration" type="number" min="0.05" step="0.1"></label></div><p>Blank date hides it. Date fades in over up to 0.3 seconds, then holds until its end. Duration is clamped to the scene; shortened scenes clip it. Reduced motion shows final counts and an unfaded date. Both aspects and video export use the same renderer.</p><p id="dataBadgeStatus" role="status"></p>';
+document.querySelector('.props').append(box);
+function badge(s){return s.overlays.dateBadge||{text:'',start:0,duration:s.duration}}
+const priorValidate=validate;
+validate=function(raw){const out=priorValidate(raw);out.scenes.forEach((s,i)=>{const r=raw.scenes[i].overlays,st=r.stat,d=r.dateBadge;
+ s.overlays.stat.prefix=String(st.prefix??'').slice(0,20);
+ if(st.decimals!==undefined&&![0,1,2,3].includes(st.decimals))throw Error('Stat decimals must be 0–3.');
+ if(st.grouping!==undefined&&typeof st.grouping!=='boolean')throw Error('Stat grouping must be boolean.');
+ if(st.easing!==undefined&&!['linear','out'].includes(st.easing))throw Error('Unknown stat easing.');
+ Object.assign(s.overlays.stat,{decimals:st.decimals??0,grouping:st.grouping??true,easing:st.easing??'out'});
+ if(d!==undefined){if(!d||typeof d.text!=='string'||!Number.isFinite(d.start)||!Number.isFinite(d.duration)||d.start<0||d.duration<.05)throw Error('Invalid date badge timing.');let start=clamp(d.start,0,s.duration-.05);s.overlays.dateBadge={text:d.text.slice(0,40),start,duration:clamp(d.duration,.05,s.duration-start)}}
+ });return out};
+const priorRefresh=refresh;
+refresh=function(){priorRefresh();let s=current(),st=s.overlays.stat,d=badge(s);$('statPrefix').value=st.prefix||'';$('statDecimals').value=st.decimals||0;$('statGrouping').value=st.grouping===false?'no':'yes';$('statEase').value=st.easing||'out';$('dateText').value=d.text;$('dateStart').value=Math.min(d.start,s.duration-.05);$('dateDuration').value=Math.min(d.duration,s.duration-Number($('dateStart').value));$('dateStart').max=s.duration-.05;$('dateDuration').max=s.duration;};
+for(const id of ['statPrefix','statDecimals','statGrouping','statEase','dateText','dateStart','dateDuration'])$(id).onchange=()=>{
+ if(playing||exportJob||recording)return refresh();
+ const from=Number($('statFrom').value),to=Number($('statTo').value),start=Number($('dateStart').value),duration=Number($('dateDuration').value);
+ if(![from,to,start,duration].every(Number.isFinite)||Math.abs(from)>1e12||Math.abs(to)>1e12||start<0||duration<.05){$('dataBadgeStatus').textContent='Use finite counts within ±1 trillion and valid date timing.';return}
+ const s=current(),st=s.overlays.stat,a=clamp(start,0,s.duration-.05);
+ Object.assign(st,{prefix:$('statPrefix').value.slice(0,20),decimals:Number($('statDecimals').value),grouping:$('statGrouping').value==='yes',easing:$('statEase').value});
+ s.overlays.dateBadge={text:$('dateText').value.slice(0,40),start:a,duration:clamp(duration,.05,s.duration-a)};
+ refresh();$('dataBadgeStatus').textContent='Scene data updated. Date timing fitted to scene.';
+};
+for(const id of ['statFrom','statTo']){const handler=$(id).onchange;$(id).step='any';$(id).min=-1e12;$(id).max=1e12;$(id).onchange=()=>{let n=Number($(id).value);if(!Number.isFinite(n)||Math.abs(n)>1e12||$(id).value.trim()===''){message('Count must be a finite number within ±1 trillion.');$(id).value=current().overlays.stat[id==='statFrom'?'from':'to'];return}handler()}}
+const priorDraw=draw;
+draw=function(s,t){priorDraw(s,t);if(!s)return;let d=badge(s),start=clamp(d.start,0,s.duration-.05),end=Math.min(s.duration,start+d.duration);if(!d.text||t<start||t>end)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=reduced?1:clamp((t-start)/Math.min(.3,end-start));const portrait=H>W,x=portrait?60:W-700,y=portrait?70:100,w=portrait?960:605,h=portrait?70:90;ctx.fillStyle='#0b0e16ed';ctx.fillRect(x,y,w,h);ctx.fillStyle=project.theme.accent;ctx.fillRect(x,y,5,h);ctx.fillStyle=project.theme.text;ctx.textBaseline='middle';ctx.direction=rtl(d.text)?'rtl':'ltr';ctx.textAlign=rtl(d.text)?'right':'left';ctx.font='750 '+(portrait?38:42)+'px system-ui';ctx.fillText(d.text,rtl(d.text)?x+w-24:x+24,y+h/2,w-48);ctx.restore()};
+$('appVersion').textContent='Map Motion Engine v2.2.0 · Stats & Date Badges';
+const help=document.createElement('p');help.textContent='v2.2.0: Scene properties → Animated stats & date badges adds per-scene prefix, 0–3 decimals, grouping, linear/ease-out count and a free-text date with independent start/hold timing. Existing Stat timing controls the count animation. Negative/descending values work; save JSON to preserve settings. Reduced motion uses final counts. Dates are not auto-verified. The date occupies a top badge strip; long text is fitted to its width.';$('help').querySelector('.panel').append(help);
 refresh();
 })();
 
