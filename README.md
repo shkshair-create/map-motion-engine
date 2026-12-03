@@ -1,5 +1,46 @@
 # Map Motion Engine
 
+## v2.3.0 — Map detail & country scenes
+
+This milestone upgrades flat-map detail and adds offline country scenes. Source dates and rendering tradeoffs are below.
+
+### Offline sources and vintage
+
+- Natural Earth public-domain data, downloaded **2026-12-03** from [the upstream vector repository](https://github.com/nvkelso/natural-earth-vector/tree/master/geojson): 10m admin-0 countries, populated places, rivers/lake centerlines, lakes and geography-region polygons (deserts). [Natural Earth public-domain terms](https://www.naturalearthdata.com/about/terms-of-use/).
+- **Wikidata CC0 snapshot, 2026-12-03**: currency (P38), official language (P37), and reference area in km² (P2046), joined through Natural Earth's WIKIDATAID. [Wikidata structured-data license](https://www.wikidata.org/wiki/Wikidata:Licensing). Deprecated, ended, explicitly uncertain and future-start currency/language claims are excluded; preferred claims take precedence. Missing labels are omitted, never invented. Multiple published current values are retained. Reference area uses one unambiguous preferred/current km² amount; otherwise the card explicitly shows approximate mapped polygon area, not an administrative-area statistic.
+- Population is Natural Earth's **POP_EST**, with the individual **POP_YEAR shown on the card** (often 2019), not a live count. Capitals follow the Natural Earth populated-place snapshot and may differ from later administrative changes. Country/territory names and borders, including disputed mapped units, are source cartography, not statements of recognition. Neighbor means a shared mapped land edge, not maritime proximity. All statistics are source snapshots rather than current legal or travel advice.
+
+### Geometry, loading and performance tradeoffs
+
+The same-origin map-detail-data.js bundles **258 country/territory geometries, 2,512 city records and 505 river/lake/desert features**. The merged gazetteer has **2,560 places** (2,105 additions to the original 455). Original entry ordering and Urdu/Hindi aliases are preserved; new Natural Earth variants are merged where provided. No transliterations are fabricated.
+
+Flat-map geometry comes from **1:10m source data**, simplified with Douglas–Peucker tolerance **0.008°** (about 0.9km latitude), rounded to four decimals; physical layers use 0.012°. This is not unsimplified survey-resolution data. Small island rings are retained. Cached canvas paths and offscreen bounds checks avoid rebuilding geometry each frame. The lightweight legacy globe and side-by-side silhouette projections are retained; physical/relief layers target flat maps. Relief blends the existing local Natural Earth II shaded-relief raster subtly over the theme; it is not a new elevation model or a tile service.
+
+The payload is gzip-compressed JSON embedded as base64, decoded using the browser's native **DecompressionStream**. No CDN, library, font, API key or map service is used at runtime. Older browsers without this API retain the legacy map and receive an explicit detail-loading error. Export waits for detail data and requested relief assets. Keep the JS bundle and existing raster beside index.html on the same static origin.
+
+Working-tree assets are about **5.6 MB** (well below the 50 MB target); the final report also records GitHub’s repository/history size. The data asset is about 2.41 MB before HTTP transfer compression. Detailed world rendering repeats across the antimeridian so close-up country scenes can straddle ±180°.
+
+### Country scenes and editing
+
+Scene properties → **Map detail & country features** provides detail, physical-feature, terrain and zoom-label toggles. Select a country for its source card, up to 12 major-city markers and mapped land-neighbor highlighting/labels. Choose English, Hindi or Urdu country names, with English fallback for unavailable translations. The full textual card below the controls remains available when canvas text is abbreviated.
+
+**Fly camera to country** changes the flat-world endpoint while retaining its start. **Use population / area in existing counter** fills existing fields, without redesigning the counter. The country card fades with Extras timing; switch it off when combining overlapping Extras panels. Map settings are per-scene extras, saved in JSON/autosave and copied by duplication. Old projects use defaults; malformed switches, country IDs and language values are rejected.
+
+### Verification
+
+- Pages foundation c262c3b and integration 0712ca4 deployed successfully. A clean live load reports 258 mapped units, 2,560 places and 505 physical features. Resource timing showed **zero external-origin requests**. The detail script transferred about 1.82 MB with HTTP compression.
+- Controlled exported-video A/B inspection against the unchanged v2.2.1 painter confirmed visible fjord inlets/offshore islands (Norway), more Greek islands and curved coasts, and Bangladesh delta channels. Source vertex counts in sampled boxes increased 12→2,030;113→3,194;49→1,155 respectively. A border box increased 62→772; source borders remain cartographic approximations, not legal boundaries.
+- Full 12-second, eight-scene H.264 MP4s were exported and inspected end to end in landscape **1280×720** and portrait **720×1280**, with real media metadata checked separately. No blank/corrupt frames were observed. Cards and multilingual/date/counter overlays remained readable. Country cards intentionally cover some map area; switch them off for uninterrupted geography.
+- A controlled Himalaya relief-off/on export confirmed visible grayscale mountain shading on the dark/red style after increasing the soft-light treatment to 0.65 and contrast to 1.8. This remains documentary relief, not an elevation-accuracy test.
+- Live country checks covered Pakistan, Saudi Arabia, Turkey, Indonesia and Egypt: sourced capitals/populations/areas/currencies/languages, marker/neighbor toggles, Hindi/Urdu names, fly endpoint and population/area counter shortcuts. Population dates and source caveats are visible; these are not assertions that every statistic is current.
+- Zoom 1/2.8/5 command checks transitioned from country labels to city labels without simultaneous country/city clutter. Physical-layer toggling changed drawing commands; relief used only the local raster.
+- Script-to-Scenes matched new Faisalabad records in Latin, Hindi and Urdu, plus Kumasi and Davao; Victoria stayed ambiguous. Built scenes retained caption languages and metadata through JSON validation.
+- New settings passed JSON roundtrip, rejection of malformed switches/country IDs/languages, duplication/undo/redo, autosave and fresh-page restore. All **13 templates in both aspects** rendered without command errors. Existing negative/decimal/grouped counters and date rendering were exercised; the QA exports include an Urdu date and animated population.
+- A synthetic WAV decoded locally without playback. Numeric and Shift+arrow changes plus an actual pointer drag adjusted adjacent waveform boundaries, kept total duration fixed, retained new map settings and scaled captions. No audible narration/TTS or AAC-in-MP4 check was attempted.
+- A 390px iframe layout check found no horizontal document overflow and included the new country controls. This is a layout/DOM check, not a screen-reader or phone-hardware audit.
+- Owner-device checks remain: AAC-in-MP4 support, audible/system TTS capture, real user-key AI requests, screen-reader behavior and device-specific font/codec performance. No paid API, real AI-provider request, purchase or external runtime dependency was introduced.
+
+
 ## v2.2.0 — Animated stats & date badges
 
 Scene properties → Animated stats & date badges extends the existing Count from/to, Stat label/suffix and Stat timing controls. Add a prefix, 0–3 decimal places, optional thousands grouping and linear/ease-out count animation. Negative, descending and decimal values are supported within ±1 trillion. Blank stat label hides the counter. Reduced motion renders final values.
