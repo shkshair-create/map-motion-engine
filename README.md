@@ -1,5 +1,15 @@
 # Map Motion Engine
 
+## v2.2.0 — Animated stats & date badges
+
+Scene properties → Animated stats & date badges extends the existing Count from/to, Stat label/suffix and Stat timing controls. Add a prefix, 0–3 decimal places, optional thousands grouping and linear/ease-out count animation. Negative, descending and decimal values are supported within ±1 trillion. Blank stat label hides the counter. Reduced motion renders final values.
+
+Date badges accept up to 40 characters, including Hindi/Urdu/Arabic, with independent start and visible duration in seconds. Blank text hides the badge. Timing is fitted/clipped to the scene. Dates fade in for up to 0.3 seconds (no fade for reduced motion), then hold until the end. The top strip is reserved for the date; long text fits its width. Dates are editorial text, not historically verified data. Both landscape and Shorts use the same deterministic rendering as export.
+
+Settings survive project JSON, autosave, undo and duplication through scene data. Old JSON defaults remain compatible; malformed new numeric settings are rejected on import.
+
+Verification: deterministic formatting, JSON roundtrip/invalid input rejection, RTL date drawing commands, all 13 starters in both aspects. Canvas screenshots are unavailable in the test environment; no AAC, audible TTS, AI-provider or screen-reader audio tests were attempted.
+
 ## v2.1.0 — Script to Scenes (offline)
 
 1. Open **Script to Scenes** above the studio. Paste Roman Urdu / English (Latin), Hindi (Devanagari), or Urdu (Arabic script), one narration line per scene. Blank lines are skipped. Limits: 1–30 non-empty lines, 600 characters per line, 16,000 total. Split oversized lines rather than losing text.
