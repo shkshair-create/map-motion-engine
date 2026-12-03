@@ -1,5 +1,43 @@
 # Map Motion Engine
 
+## v2.4.0 — Territories, campaigns & route tracing
+
+### Editing and choreography
+
+- Select one or multiple countries/territories in **Scene properties → Territories & campaigns**, then add a polygon fill. Current Natural Earth units can be combined into an illustrative empire extent; they are not historical-border reconstructions.
+- Each fill has its own faction color, **crossfade** or neutral radial **wipe**, contested **hatching**, start, reveal duration and draggable start slider. Fill stays inside target polygons; border emphasis pulses during transition. Completed elements hold until scene end. Reuse faction colors across scenes.
+- Enter one gazetteer place/alias or explicit **longitude, latitude** per line. Ambiguous names require coordinates. **Campaign legs** creates a curved, tapered arrow for each adjacent pair, each with independent timing and bend. Arrow reveal follows cumulative sampled path distance, and its head follows the tangent. Retreat uses a broken stroke rather than the invasion body.
+- **Dashed route** traces a multi-point journey with marching dashes, editable color/width/dash length/gap. **Battle at last point** adds canvas crossed swords and optional date text; **Attach scene date badge** copies existing scene badge text without coupling their timings.
+- Canvas **Motion point** appends free points. Country cards offer **Highlight this territory** and **Arrow from/to this country**; the latter appends/prepends the country capital/label anchor to the builder, then the other endpoint must be added.
+- Default legs stagger by 1.5 seconds and extend the scene when necessary, up to 120 seconds. Up to 100 elements/scene and 150 points/path. Start and duration are scene-relative; completed elements hold, and a shortened scene clips elements beyond its end. Review timing after waveform or duration changes. Camera flights, captions, counters and badges can accompany motion.
+- Flat maps use the existing 10m-source polygons. Globe fills follow the visible hemisphere; paths whose endpoints are behind the globe are omitted. Dense labels, crossing paths and multiple panels can still require deliberate framing, staggered timing or label toggles. Routes are illustrative geometry, not road directions or claims of actual historical movements.
+- **Watermark-free:** no watermark, logo or branding overlay was added to the editor canvas, landscape/portrait MP4 or WebM renderer. Only authored scene content and selected map labels appear in the videos.
+
+### Portable schema
+
+New data is stored in each scene's `extras.motion` array and survives Scene JSON, autosave restore, duplicate and undo/redo. No external runtime dependency or new data asset was added. Existing source/licensing notes below still apply.
+
+```json
+[
+  {"id":"territory-1","kind":"highlight","countries":["IND","PAK"],"color":"#38bdf8","reveal":"crossfade","hatch":false,"start":0,"duration":1.5},
+  {"id":"leg-1","kind":"arrow","points":[[39.83,21.42],[39.61,24.47]],"color":"#f97316","width":18,"bend":0.22,"retreat":false,"start":1.5,"duration":1.5},
+  {"id":"route-1","kind":"route","points":[[31.24,30.04],[39.83,21.42],[39.61,24.47]],"color":"#fde047","width":5,"dash":[16,10],"start":3,"duration":2},
+  {"id":"battle-1","kind":"battle","points":[[35.22,31.77]],"color":"#ffffff","width":18,"date":"٦٣٦","start":5,"duration":0.5}
+]
+```
+
+Colors are #RRGGBB. Country IDs are bundled Natural Earth identifiers. Points are [longitude, latitude]. Width is nominal map pixels; arrow bend is -1…1; dash is [length,gap]. Dates are editable text, not verified chronology. JSON schema version remains 1 for backward compatibility; old projects get an empty motion array. This milestone does not add historical empire presets, route packs, APIs or AI providers.
+
+### Verification (3 December 2026)
+
+- Live source/deployment checks after each implementation batch; inline JavaScript syntax checks and timeline samples in both aspects.
+- Multi-country cyan crossfade, red contested wipe, India and Pakistan/Bangladesh/Nepal fills; two curved invasion legs, pink retreat, yellow multi-point route, battle/date, simultaneous counter/date and camera movement. **12-second H.264 MP4 exports at 1280×720 and 720×1280** downloaded and inspected end-to-end: no blank frames, new features visible. A readability pass put labels above fills and added a battle halo. Dense overlays can still need manual spacing.
+- Exact motion JSON roundtrip and invalid-color rejection; autosave actual reload; duplicate, undo and redo; country shortcuts, gazetteer multi-leg builder, free map points, timing slider and scene-date attachment.
+- All 13 templates sampled at start/middle/end in both aspects; six palette smoke checks; Script-to-Scenes two-line review/build, animated counter/date rendering, India card fields, zoom-aware country-to-city label draw calls. A synthetic local WAV decoded to waveform and a real boundary drag changed adjacent durations 8/4s to 7.26/4.74s while preserving the 12s total and motion data; no audio playback or AAC test.
+- Current feature panel checked in a **390px viewport**, no horizontal overflow; runtime resource audit observed only same-origin bundled map-detail JavaScript and relief PNG. Only index/README text changed; no runtime downloads, tiles, fonts, libraries, purchases or provider calls added.
+- Environment limits: browser canvas screenshots appear black, so exported video and DOM/JSON/draw-call evidence were used. Audible TTS, AAC/audio quality and screen-reader audits remain owner-device checks, not claimed passed. This is a rendering/regression check, not a historical/geographic fact audit.
+
+
 ## v2.3.0 — Map detail & country scenes
 
 This milestone upgrades flat-map detail and adds offline country scenes. Source dates and rendering tradeoffs are below.
