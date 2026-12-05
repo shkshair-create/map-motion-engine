@@ -1,5 +1,23 @@
 # Map Motion Engine
 
+## v2.5.0 — Background music & auto-ducking
+
+- A second **local music track** sits under imported narration. Import audio up to 8 MB / 10 minutes; there are no uploads, bundled commercial songs or external runtime dependencies.
+- Set independent music/narration volumes, project start, source trim in/out (0 means file end), loop, fade in/out and duck depth; click **Apply mix settings**. Remove music without removing narration. Choose music with a seamless loop if repeating: this version uses a hard repeat.
+- Auto-duck follows imported narration signal energy (RMS threshold 0.012; 40 ms attack, 180 ms hold, 300 ms release), not semantic speech. Noise/breaths may also duck. Browser TTS remains preview-only and does not drive ducking.
+- Preview, WebM/Opus and supported MP4/AAC use the same Web Audio mixing graph and peak compressor. Music follows the project clock across pause/resume and playhead preview. AAC remains capability-gated; unsupported MP4 audio is announced, with WebM the audio-preserving alternative. Mixed exports are limited to ten minutes.
+- Original narration and music plus settings persist in portable Scene JSON/autosave; track references are shared in undo history instead of repeatedly serializing large base64 strings. Two 8 MB recordings may exceed browser storage quota; **save JSON**. The existing 25 MB JSON import cap still applies.
+
+Music is optional and older projects load without it. New project field (data abbreviated):
+
+```json
+{"music":{"name":"licensed-bed.wav","data":"data:audio/wav;base64,...","volume":0.2,"start":0,"trimIn":0,"trimOut":0,"loop":true,"duck":true,"duckLevel":0.25,"fadeIn":0.5,"fadeOut":1}}
+```
+
+### Verification scope
+
+Synthetic local WAV tests measure ducking/recovery and finite stereo sample output, compare duck-off behavior, verify source trim/project start/non-loop silence and loop continuation, reject out-of-file trims, remote audio URLs and mixed exports over ten minutes, and exercise the real file-input decode path. Browser-canvas screenshot appearance, audible Hindi/Urdu TTS, AAC-in-MP4, real AI calls and screen-reader speech remain owner-device checks; no such checks are claimed here.
+
 ## v2.4.0 — Territories, campaigns & route tracing
 
 ### Editing and choreography
