@@ -2744,3 +2744,19 @@ const help=document.createElement('details');help.open=true;help.innerHTML='<sum
 })();
 </script>
 <!-- v2.11.0 Pages deployment refresh -->
+
+<script>
+// v2.12.0 · Before / after. Both passes use the existing renderer and export canvas.
+(()=>{
+'use strict';
+const modes=['wipe','fade'];
+const cleanState=q=>{if(!q||typeof q!=='object')throw Error('Two comparison states are required.');const era=String(q.era||'').trim().slice(0,40),text=String(q.text||'').trim().slice(0,600);if(!era||!text)throw Error('Each era needs a date label and caption.');const motion=cleanMotion([{id:'comparison-state',kind:'highlight',countries:[],schematic:q.rings,color:/^#[0-9a-f]{6}$/i.test(q.color)?q.color:'#d9ad62',start:0,duration:.05,reveal:'crossfade',hatch:true}]);if(!motion[0].schematic?.length)throw Error('Each era needs at least one schematic outline.');return {era,text,rings:motion[0].schematic,color:motion[0].color}};
+function clean(q){if(!q)return null;if(!modes.includes(q.mode))throw Error('Choose wipe or fade.');return {mode:q.mode,language:['en','ur','hi'].includes(q.language)?q.language:'en',a:cleanState(q.a),b:cleanState(q.b)}}
+const extras=cleanExtras;cleanExtras=function(raw){const out=extras(raw);if(raw?.beforeAfter)out.beforeAfter=clean(raw.beforeAfter);return out};
+const drawBase=draw;let buffer=null;
+function stateScene(s,q,state){return {...s,extras:{...s.extras,beforeAfter:null,motion:[{id:'comparison-state',kind:'highlight',countries:[],schematic:state.rings,color:state.color,start:0,duration:.05,reveal:'crossfade',hatch:true}]},overlays:{...s.overlays,meaning:state.era,dateBadge:{text:state.era,start:0,duration:s.duration}},captions:[{text:state.text,language:q.language,start:0,end:s.duration}]}}
+function phase(t,d){return clamp((t/d-.18)/.64)}
+draw=function(s,t){const q=s?.extras?.beforeAfter;if(!q)return drawBase(s,t);const p=ease(phase(t,s.duration),'cinematic');if(p<=0)return drawBase(stateScene(s,q,q.a),t);if(p>=1)return drawBase(stateScene(s,q,q.b),t);if(!buffer)buffer=document.createElement('canvas');if(buffer.width!==W||buffer.height!==H){buffer.width=W;buffer.height=H}drawBase(stateScene(s,q,q.a),t);buffer.getContext('2d').drawImage(c,0,0);drawBase(stateScene(s,q,q.b),t);ctx.save();ctx.setTransform(1,0,0,1,0,0);if(q.mode==='fade')ctx.globalAlpha=1-p;else{ctx.beginPath();ctx.rect(W*p,0,W*(1-p),H);ctx.clip()}ctx.drawImage(buffer,0,0);ctx.restore();if(q.mode==='wipe'){ctx.save();ctx.strokeStyle='#d9ad62';ctx.lineWidth=Math.max(2,W/640);ctx.beginPath();ctx.moveTo(W*p,0);ctx.lineTo(W*p,H);ctx.stroke();ctx.restore()}};
+window.RegionComparison=Object.freeze({clean,phase,stateScene});
+})();
+</script>
