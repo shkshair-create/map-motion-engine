@@ -2278,6 +2278,7 @@ $('discardNarration').onclick=()=>{discard();status('Recording discarded. Existi
 function unlock(a){for(let [e,disabled] of a.controls)e.disabled=disabled;$('cancelNarration').disabled=true;}
 function cleanup(a){clearTimeout(a.timer);clearInterval(a.ticker);audioStop();a.stream?.getTracks().forEach(t=>t.stop());unlock(a);if(active===a)active=null;}
 function end(a,reason){if(active!==a||a.finishing)return;a.finishing=true;a.reason=reason;clearTimeout(a.timer);clearInterval(a.ticker);audioStop();if(a.rec&&a.rec.state!=='inactive')a.rec.stop();else{cleanup(a);status(reason||'Recording cancelled. Existing narration unchanged.')}}
+window.mmeTTSCapture={busy:()=>!!active};
 $('cancelNarration').onclick=()=>{if(active)end(active,'Recording cancelled. Existing narration unchanged.')};
 window.addEventListener('pagehide',()=>{if(active)end(active,'Recording cancelled because the page closed.')});
 document.addEventListener('visibilitychange',()=>{if(active?.started&&document.hidden)end(active,'Recording cancelled: keep the engine visible to preserve timing.')});
@@ -2874,7 +2875,7 @@ function restore(a){clearInterval(a.timer);a.stream?.getTracks().forEach(t=>t.st
 function finish(a,reason=''){if(!a||active!==a||a.finishing)return;a.finishing=true;a.reason=reason;$('micStop').disabled=true;if(a.rec&&a.rec.state!=='inactive'){try{a.rec.stop()}catch(e){restore(a);status('Recorder stopped unexpectedly. Existing narration unchanged.')}}else{restore(a);status(reason||'Recording cancelled. Existing narration unchanged.')}}
 async function start(){
 if(busy())return;
-if(playing||recording||exportJob||window.mmeBatchQueue?.isRunning?.()||!$('cancelNarration').disabled)return status('Stop playback, export or TTS capture before microphone recording.');
+if(playing||recording||exportJob||window.mmeBatchQueue?.isRunning?.()||window.mmeTTSCapture?.busy())return status('Stop playback, export or TTS capture before microphone recording.');
 if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return status('Microphone recording unavailable. Use a supported browser over HTTPS or localhost, or import a local audio file. Existing narration unchanged.');
 let mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(m=>MediaRecorder.isTypeSupported(m));if(!mime)return status('No supported audio recording format. Import a local audio file instead.');
 const a={controls:[...document.querySelectorAll('button,input,textarea,select')].map(e=>[e,e.disabled]),snapshot:JSON.stringify(project),stream:null,rec:null,timer:null,finishing:false,reason:'',parts:[],size:0};active=a;a.controls.forEach(([e])=>e.disabled=true);$('micStop').disabled=false;$('micFocus').disabled=false;status('Requesting microphone permission. No audio is uploaded.');
@@ -3009,7 +3010,8 @@ const help=document.createElement('details');help.open=true;help.innerHTML='<sum
 (()=>{
 'use strict';
 const langs=['hi','ur'],label={hi:'Hindi · हिन्दी',ur:'Urdu · اردو'},other=l=>l==='hi'?'ur':'hi';
-const busy=()=>playing||recording||exportJob||window.mmeMic?.busy()||window.mmeBatchQueue?.isRunning()||!$('cancelNarration').disabled;
+let imports=0;
+const busy=()=>imports>0||playing||recording||exportJob||window.mmeMic?.busy()||window.mmeBatchQueue?.isRunning()||window.mmeTTSCapture?.busy();
 const priorValidate=validate;
 validate=function(raw){
  const out=priorValidate(raw),d=raw.dualNarration;if(!d)return out;
@@ -3027,10 +3029,15 @@ function sync(){
  for(const l of langs){const b=$(l==='hi'?'dualHi':'dualUr');b.disabled=!!busy();b.setAttribute('aria-pressed',String(k===l));b.style.borderColor=k===l?'#e1b96e':'';}
  const root=$('dualTracks');root.replaceChildren();
  for(const l of langs){const lane=k?(l===k?project:d.tracks[l]):null,p=document.createElement('p');p.textContent=label[l]+': '+(lane?(lane.audio?.name||'No attached audio')+' · '+lane.scenes.length+' scenes · '+lane.scenes.reduce((n,s)=>n+s.duration,0).toFixed(2)+'s':'Not enabled');p.dir='auto';root.append(p);}
- box.dataset.active=k||'single';
+ box.dataset.active=k||'single';if(k){if(!current().narration?.text)$('voiceLang').value=k;if(!current().captions?.length)$('captionLang').value=k;}
 }
 function linkVisuals(from,to){
  const byId=new Map(from.map(s=>[s.id,s]));return to.map(s=>{const v=byId.get(s.id);if(!v)return clone(s);return {...clone(v),duration:s.duration,timing:clone(s.timing),captions:clone(s.captions||[]),narration:clone(s.narration||{})}});
+}
+function projectFor(raw,lang){
+ if(!langs.includes(lang)||!raw.dualNarration)throw Error('Enable dual narration and choose Hindi or Urdu.');
+ const next=clone(raw),d=next.dualNarration;if(d.active===lang)return validate(next);const old=d.active,incoming=d.tracks[lang],outgoing={scenes:clone(next.scenes),...(next.audio?{audio:next.audio}:{})};
+ next.scenes=linkVisuals(next.scenes,incoming.scenes);if(incoming.audio)next.audio=incoming.audio;else delete next.audio;next.dualNarration={version:1,active:lang,tracks:{[lang]:{current:true},[old]:outgoing}};return validate(next);
 }
 function switchTo(lang){
  if(!langs.includes(lang))throw Error('Choose Hindi or Urdu.');if(busy())return message('Stop playback, recording or export before switching narration.');
@@ -3043,14 +3050,39 @@ function switchTo(lang){
  next.scenes=linkVisuals(next.scenes,incoming.scenes);if(incoming.audio)next.audio=incoming.audio;else delete next.audio;
  next.dualNarration={version:1,active:lang,tracks:{[lang]:{current:true},[old]:outgoing}};
  }
- next=validate(next);audioStop();stop();project=next;selected=Math.min(selected,project.scenes.length-1);elapsed=0;previewPaused=false;refresh();$('audioFile').value='';$('voiceLang').value=lang;$('captionLang').value=lang;document.dispatchEvent(new Event('change'));sync();message('Active narration: '+label[lang]+'. The other version is preserved.');
+ next=validate(next);audioStop();project=next;selected=Math.min(selected,project.scenes.length-1);elapsed=0;previewPaused=false;refresh();$('audioFile').value='';$('voiceLang').value=lang;$('captionLang').value=lang;document.dispatchEvent(new Event('change'));sync();message('Active narration: '+label[lang]+'. The other version is preserved.');
 }
 $('dualHi').onclick=()=>switchTo('hi');$('dualUr').onclick=()=>switchTo('ur');
 const priorRefresh=refresh;refresh=function(){priorRefresh();sync()};const priorSync=syncPhase2;syncPhase2=function(){priorSync();sync()};const priorLock=lock;lock=function(on){priorLock(on);box.querySelectorAll('button').forEach(e=>e.disabled=on||!!busy());};
 document.addEventListener('change',sync);document.addEventListener('DOMContentLoaded',sync,{once:true});
-window.mmeDualNarration={version:'2.17.0',switchTo,sync,getTrack(lang){if(!langs.includes(lang))throw Error('Unknown narration language');const d=project.dualNarration;return d?clone(lang===d.active?{scenes:project.scenes,audio:project.audio}:d.tracks[lang]):null},
+window.mmeDualNarration={version:'2.17.0',switchTo,projectFor,sync,getTrack(lang){if(!langs.includes(lang))throw Error('Unknown narration language');const d=project.dualNarration;return d?clone(lang===d.active?{scenes:project.scenes,audio:project.audio}:d.tracks[lang]):null},
  history(p){const d=p.dualNarration;if(!d)return {dual:undefined,audio:undefined};const k=other(d.active),lane=d.tracks[k];return {dual:{...d,tracks:{[d.active]:{current:true},[k]:{...lane,audio:undefined}}},audio:lane.audio}},
  restore(p,audio){const d=p.dualNarration;if(d&&audio)d.tracks[other(d.active)].audio=audio;}
-};sync();
+};
+$('audioFile').onchange=()=>{const f=$('audioFile').files[0];if(!f)return;if(busy()){$('audioFile').value='';return message('Stop playback, recording or export first.');}if(f.size>8e6||!f.type.startsWith('audio/')){$('audioFile').value='';return message('Choose an audio file under 8 MB.');}
+ const target=project,lang=project.dualNarration?.active;imports++;sync();const reader=new FileReader();reader.onload=()=>{try{if(target!==project||lang!==project.dualNarration?.active||playing||exportJob||recording)throw Error('Project changed while importing. Choose the audio again.');const audio={name:f.name,data:reader.result,volume:1};validate({...project,audio});audioStop();project.audio=audio;syncPhase2();document.dispatchEvent(new Event('change'));message('Audio attached to '+(lang?label[lang]:'single narration')+'. Other version unchanged.');}catch(e){message('Audio not replaced: '+e.message)}finally{imports--;sync();$('audioFile').value='';}};reader.onerror=()=>{imports--;sync();$('audioFile').value='';message('Could not read audio. Existing narration unchanged.');};reader.readAsDataURL(f);};
+const remove=$('removeAudio').onclick;$('removeAudio').onclick=()=>{if(busy())return message('Stop playback, recording or export first.');remove();sync();};
+sync();
+})();
+</script>
+
+<script>
+// v2.17.0 workflow integration. Both queue snapshots contain both narration versions.
+(()=>{
+const api=window.mmeDualNarration,labels={hi:'Hindi',ur:'Urdu'};
+$('appVersion').textContent='Map Motion Engine v2.17.0 · Dual Narration';
+const queue=document.createElement('div');queue.innerHTML='<button id="dualQueueBoth" type="button">Queue Hindi + Urdu exports</button><p id="dualQueueStatus" role="status" aria-live="polite">Switch and review each version before queuing. Both snapshots preserve both tracks.</p>';$('dualNarration').append(queue);
+$('dualQueueBoth').onclick=()=>{
+ if(playing||recording||exportJob||window.mmeMic?.busy()||window.mmeTTSCapture?.busy()||window.mmeBatchQueue.isRunning())return message('Stop recording, playback or export first.');
+ if(!project.dualNarration)return message('Enable dual narration first.');
+ const q=window.mmeBatchQueue;if(q.items().length>10)return message('Two queue slots are required (limit 12).');
+ const originalName=$('exportName').value,added=[];try{
+  for(const l of ['hi','ur']){const p=api.projectFor(project,l);p.name=(p.name+' · '+labels[l]).slice(0,120);$('exportName').value=(originalName||'map-motion-engine')+'-'+l;q.add(p);added.push(labels[l]);}
+  $('dualQueueStatus').textContent='Queued Hindi and Urdu snapshots. Open Batch export queue to Run. Audio, captions and timing are version-specific; queued projects do not change when editing.';
+ }catch(e){$('dualQueueStatus').textContent=(added.length?'Queued '+added.join(', ')+'. ':'')+'Could not queue both: '+e.message+' Remove an added item before retrying.'}finally{$('exportName').value=originalName;}
+};
+const priorSync=api.sync;api.sync=()=>{priorSync();$('dualQueueBoth').disabled=!project.dualNarration||playing||recording||exportJob||window.mmeMic?.busy()||window.mmeBatchQueue.isRunning()};
+document.addEventListener('change',api.sync);const oldRefresh=refresh;refresh=function(){oldRefresh();api.sync()};const oldLock=lock;lock=function(on){oldLock(on);$('dualQueueBoth').disabled=on||!project.dualNarration;};
+const help=document.createElement('details');help.open=true;help.innerHTML='<summary>v2.17.0 · Dual Narration</summary><p>AI / Audio / Captions → Dual narration: first choose the language of the existing narration. Hindi and Urdu then each have an attached imported or recorded audio file, narration text, captions and timing. Buttons below the active indicator import/replace/remove or record/review/Keep only that version. Apply caption edits before switching. The alternate audio is never overwritten by switching. No translation, voice download or AI call is performed. Whole caption lines and Unicode text are retained for RTL and Devanagari safety.</p><p>One tap changes the active editor, waveform, teleprompter, preview and export. Separate scene durations and caption times allow different speech pacing. Applying Auto-split changes only the active version layout. Visual properties of matching scene IDs synchronize on switching; additions, deletions or auto-split layouts remain independent. Inspect both versions after structural edits. Speech proposals are temporary and must be re-analyzed after switching. Waveform peaks regenerate locally from the chosen audio, not from a network.</p><p>Save JSON and autosave preserve both lanes; Undo/Redo includes switches and audio replacement/removal. The root scenes/audio are the active lane; dualNarration.tracks stores the inactive lane and a current marker for the active one, avoiding duplicated audio data. Old single-track projects remain unchanged until enabled. Imported audio is limited to 8 MB per file; two embedded tracks can exceed local browser storage, so keep JSON backups (25 MB import limit). Queue Hindi + Urdu exports adds two language-suffixed snapshots, each preserving both tracks; a storage failure may add only the first, as reported. Review the queue before Run. Existing snapshots never follow later edits.</p><p>MP4 narration still depends on AAC codec support; WebM compatibility mode preserves Opus audio where supported. Preview TTS remains preview-only unless a recording is explicitly attached. No new assets, runtime dependencies, paid APIs or watermarks. Galaxy J7 Prime / Redmi 8 playback, audible quality and visual polish require on-device testing.</p>';$('help').querySelector('.panel').append(help);api.sync();
 })();
 </script>
