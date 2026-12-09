@@ -2955,3 +2955,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()});new Mutat
 $('spAnalyze').insertAdjacentHTML('afterend','<p class="fine">Gold proposal handles: drag, use arrow keys (Shift for 0.1s), or edit the numeric list below. Escape cancels a drag. Pink handles still edit the current project separately; doing so invalidates this proposal.</p>');
 })();
 </script>
+<script>
+// Final v2.15 review feedback: a released drag is already retained in the proposal.
+(()=>{'use strict';$('spRows').addEventListener('change',e=>{const p=window.mmeSpeechSplit.getProposal();if(e.target.matches('input')&&p?.cuts.some(t=>Math.abs(t-Number(e.target.value))<.001))$('spStatus').textContent='Proposal updated. Review all gold boundaries, then confirm and Apply. Existing scenes are unchanged.'});const guide=[...$('help').querySelectorAll('details')].find(e=>e.querySelector('summary')?.textContent.startsWith('v2.15.0'));if(guide){const p=document.createElement('p');p.textContent='Gold proposal boundaries also support touch/mouse dragging and keyboard arrows (0.01s, or Shift for 0.1s). Escape cancels an unfinished drag. Numeric fields remain the phone and precision-editing alternative.';guide.append(p)}})();
+</script>
