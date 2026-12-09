@@ -2938,3 +2938,20 @@ const help=document.createElement('details');help.open=true;help.innerHTML='<sum
 window.mmeSpeechSplit=Object.freeze({...core,version:'2.15.0',build});
 })();
 </script>
+<style>
+#speechSplit{margin-top:18px;border:1px solid #a98345;background:#100f12;border-radius:12px;padding:18px}#speechSplit button{min-height:44px;margin:4px}#speechSplit input[type=number]{font-variant-numeric:tabular-nums}#spRows .row{border-bottom:1px solid #302b26;padding:8px 0}#spStatus{color:#f0cd89}#syncTrack .speechMarker:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+<script>
+/* v2.15 proposal handles: pointer drag, keyboard and numeric alternatives. */
+(()=>{'use strict';
+$('appVersion').textContent='Map Motion Engine v2.15.0 · Auto Scene Split from Speech';
+const busy=()=>playing||recording||exportJob||window.mmeMic?.busy()||window.mmeBatchQueue?.isRunning();
+let drag=null;
+function input(i){return $('spRows').children[i]?.querySelector('input')}
+function set(i,t){const e=input(i);if(!e||busy())return;e.value=t.toFixed(2);e.dispatchEvent(new Event('change',{bubbles:true}));requestAnimationFrame(()=>document.querySelectorAll('.speechMarker')[i]?.focus())}
+function enhance(){document.querySelectorAll('.speechMarker:not([data-enhanced])').forEach((old,i)=>{const p=mmeSpeechSplit.getProposal();if(!p)return;const h=document.createElement('button');h.type='button';h.className='speechMarker';h.dataset.enhanced='yes';h.dataset.index=i;h.style.cssText=old.style.cssText+';pointer-events:auto;touch-action:none;width:18px;min-width:18px;min-height:44px;margin-left:-9px;padding:0;border:0;border-radius:0;background:linear-gradient(90deg,transparent 8px,#efc66e 8px,#efc66e 10px,transparent 10px);';h.title='Drag proposed boundary '+(i+1)+' · arrows 0.01s / Shift 0.1s';h.setAttribute('aria-label','Proposed boundary '+(i+1)+': '+p.cuts[i].toFixed(2)+' seconds. Drag or use arrow keys.');h.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key)||busy())return;e.preventDefault();const q=mmeSpeechSplit.getProposal();if(q)set(i,q.cuts[i]+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?.1:.01))};h.onpointerdown=e=>{if(busy())return;e.preventDefault();e.stopPropagation();const q=mmeSpeechSplit.getProposal();if(!q)return;drag={i,h,p:q,original:q.cuts[i],value:q.cuts[i],id:e.pointerId};h.setPointerCapture(e.pointerId)};h.onpointermove=e=>{if(!drag||drag.h!==h||busy())return;const r=$('syncTrack').getBoundingClientRect(),q=drag.p,min=q.options.min,lo=i?q.cuts[i-1]+min:min,hi=i+1<q.cuts.length?q.cuts[i+1]-min:q.duration-min;drag.value=clamp((e.clientX-r.left)/r.width*Math.max(total(),q.duration),lo,hi);h.style.left=drag.value/Math.max(total(),q.duration)*100+'%';$('spStatus').textContent='Proposed boundary '+(i+1)+': '+drag.value.toFixed(2)+'s · release to keep; Escape cancels.'};h.onpointerup=()=>{if(!drag||drag.h!==h)return;const d=drag;drag=null;set(d.i,d.value)};h.onpointercancel=()=>cancel();old.replaceWith(h)})}
+function cancel(){if(!drag)return;const d=drag;drag=null;d.h.style.left=d.original/Math.max(total(),d.p.duration)*100+'%';$('spStatus').textContent='Unfinished drag cancelled. Proposal unchanged.'}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()});new MutationObserver(enhance).observe($('syncTrack'),{childList:true});enhance();
+$('spAnalyze').insertAdjacentHTML('afterend','<p class="fine">Gold proposal handles: drag, use arrow keys (Shift for 0.1s), or edit the numeric list below. Escape cancels a drag. Pink handles still edit the current project separately; doing so invalidates this proposal.</p>');
+})();
+</script>
