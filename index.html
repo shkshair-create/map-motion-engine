@@ -2977,3 +2977,25 @@ const priorRefresh=refresh;refresh=function(){priorRefresh();sync()};
 window.mmeTransitions={library,clean,settings,sync};sync();
 })();
 </script>
+<script>
+// Scene transition compositor: outermost draw wrapper, shared by MP4 and WebM.
+(()=>{'use strict';
+const api=window.mmeTransitions,baseDraw=draw;let outgoing=null,incoming=null;
+function buffer(old){if(!old)old=document.createElement('canvas');if(old.width!==W||old.height!==H){old.width=W;old.height=H}return old}
+function smooth(p){return p*p*(3-2*p)}
+function composite(a,b,q,p){const u=smooth(p),horizontal=['left','right'].includes(q.direction),positive=['right','down'].includes(q.direction),span=horizontal?W:H,sign=positive?1:-1;
+ctx.save();try{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.clearRect(0,0,W,H);ctx.fillStyle='#090a0c';ctx.fillRect(0,0,W,H);
+if(q.type==='black'){ctx.globalAlpha=p<.5?1-smooth(p*2):smooth((p-.5)*2);ctx.drawImage(p<.5?a:b,0,0)}
+else if(q.type==='slide'){const x=horizontal?sign*span*u:0,y=horizontal?0:sign*span*u;ctx.drawImage(a,x,y);ctx.drawImage(b,x-(horizontal?sign*W:0),y-(horizontal?0:sign*H))}
+else if(q.type==='wipe'||q.type==='iris'){ctx.drawImage(a,0,0);ctx.save();ctx.beginPath();if(q.type==='iris')ctx.arc(W/2,H/2,Math.hypot(W,H)*.5*u,0,Math.PI*2);else if(horizontal)ctx.rect(positive?W*(1-u):0,0,W*u,H);else ctx.rect(0,positive?H*(1-u):0,W,H*u);ctx.clip();ctx.drawImage(b,0,0);ctx.restore();if(q.type==='wipe'&&q.gold&&p>0&&p<1){ctx.strokeStyle='#e1b96e';ctx.lineWidth=Math.max(2,W/640);ctx.shadowColor='#d9ad62';ctx.shadowBlur=12*W/1920;ctx.beginPath();if(horizontal){const x=positive?W*(1-u):W*u;ctx.moveTo(x,0);ctx.lineTo(x,H)}else{const y=positive?H*(1-u):H*u;ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke()}}
+else if(q.type==='zoom'){const push=!positive,amount=Math.sin(Math.PI*p);for(const [image,alpha,z] of [[a,1-u,push?1+.22*u:1-.16*u],[b,u,push?.82+.18*u:1.22-.22*u]]){ctx.save();ctx.globalAlpha=alpha;ctx.filter='blur('+(amount*W/240).toFixed(2)+'px)';ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.drawImage(image,-W/2,-H/2);ctx.restore()}ctx.filter='none'}
+else{ctx.drawImage(a,0,0);ctx.globalAlpha=u;ctx.drawImage(b,0,0);ctx.globalAlpha=1;if(q.type==='shimmer'&&p>0&&p<1){ctx.save();ctx.translate(W*(-.3+1.6*u),0);ctx.rotate(.2);const band=W*.14,g=ctx.createLinearGradient(-band,0,band,0);g.addColorStop(0,'#d9ad6200');g.addColorStop(.5,'rgba(225,185,110,'+(.24*Math.sin(Math.PI*p))+')');g.addColorStop(1,'#d9ad6200');ctx.fillStyle=g;ctx.fillRect(-band,-W,band*2,H+W*2);ctx.restore()}}
+}finally{ctx.restore()}}
+draw=function(s,t){const i=project.scenes.indexOf(s),q=api.settings(s),duration=Math.min(q.duration,s?.duration||q.duration);if(i<1||q.type==='none'||!Number.isFinite(t)||t<0||t>=duration)return baseDraw(s,t);outgoing=buffer(outgoing);incoming=buffer(incoming);const prev=project.scenes[i-1];baseDraw(prev,prev.duration);outgoing.getContext('2d').drawImage(c,0,0);baseDraw(s,t);incoming.getContext('2d').drawImage(c,0,0);composite(outgoing,incoming,q,clamp(t/duration));api.frames++;document.getElementById('sceneTransitions').dataset.lastFrame=JSON.stringify({type:q.type,scene:i,progress:t/duration,width:W,height:H});};
+api.frames=0;api.version='2.16.0';api.releaseBuffers=()=>{outgoing=incoming=null};
+const stopCore=stop;stop=function(...args){try{return stopCore(...args)}finally{api.releaseBuffers();api.sync()}};
+$('trDirection').options[0].textContent='Left / zoom push-in';$('trDirection').options[1].textContent='Right / zoom pull-out';
+$('appVersion').textContent='Map Motion Engine v2.16.0 · Scene Transitions Library';
+const help=document.createElement('details');help.open=true;help.innerHTML='<summary>v2.16.0 · Scene Transitions Library</summary><p>Open Scene transitions in the scene properties. Set a project-wide default, or override the selected scene entrance. Cut, cross-fade, fade through black, directional wipe with optional gold edge, zoom-blur, slide, gold-shimmer dissolve and radial iris are generated locally, without assets or dependencies. Left zoom pushes in; right zoom pulls out. Up/down also control wipes and slides.</p><p>Transitions occupy the first 0.3–1.0 seconds of the incoming scene and hold the preceding final frame. They never add time or shift narration, captions, waveform boundaries or stingers. First scene has no incoming transition. Before / After wipe/fade remains inside scene content and can be combined with a scene entrance. Scene overrides follow scenes during reordering. Use project default clears an override; Cut explicitly disables one.</p><p>Preview midpoint is a still frame; play the project for motion. Both deterministic MP4 and real-time WebM, including batch export, use the same canvas compositor. JSON and local autosave retain settings; legacy projects default to Cut. Two reusable full-resolution frame buffers are needed during boundaries. Prefer 720p and short projects on low-memory phones. Blur appearance depends on browser canvas support; no audio cross-fade is applied.</p>';$('help').querySelector('.panel').append(help);
+})();
+</script>
