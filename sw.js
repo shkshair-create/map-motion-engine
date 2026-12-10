@@ -1,0 +1,30 @@
+/* Map Motion Engine v2.18.0 — same-origin offline shell. */
+'use strict';
+const CACHE = 'mme-shell-v2.18.0';
+const ROOT = new URL('./', self.location.href);
+const FILES = ['./', './index.html', './map-detail-data.js', './natural-earth-ii-50m.png', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const URLS = new Set(FILES.map(path => new URL(path, ROOT).href));
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(path => new Request(new URL(path, ROOT), {cache:'reload'})))));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key.startsWith('mme-shell-') && key !== CACHE) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== ROOT.origin || request.headers.has('range')) return;
+  // Never intercept uncached endpoints, user API calls, or third-party traffic.
+  const canonical = new URL(url.href); canonical.search = ''; canonical.hash = '';
+  if (!URLS.has(canonical.href)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    return (await cache.match(canonical.href)) || fetch(request);
+  })());
+});
