@@ -3093,7 +3093,7 @@ const help=document.createElement('details');help.open=true;help.innerHTML='<sum
 <script>
 (()=>{
 'use strict';
-const version='2.22.0', cacheName='mme-shell-v'+version+'-r1';
+const version='2.22.0', cacheName='mme-shell-v'+version+'-r2';
 const host=document.createElement('aside');host.id='mmePwa';host.setAttribute('aria-label','App availability');
 host.innerHTML='<span id="pwaStatus" role="status" aria-live="polite">Online · preparing offline</span><button id="pwaInstall" type="button" hidden>Install app</button><button id="pwaUpdate" type="button" hidden>Update &amp; reload</button><span id="pwaHint"></span>';
 document.querySelector('header').after(host);
@@ -3109,7 +3109,7 @@ window.addEventListener('appinstalled',()=>{deferred=null;install.hidden=true;hi
 update.onclick=()=>{if(!registration?.waiting)return;if(playing||recording||exportJob||window.mmeMic?.busy()||window.mmeTTSCapture?.busy()||window.mmeBatchQueue?.isRunning()){hint.textContent='Stop recording, playback and export before updating. Save your project JSON first.';return;}updateRequested=true;update.disabled=true;registration.waiting.postMessage({type:'SKIP_WAITING'});};
 if('serviceWorker' in navigator && window.isSecureContext){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updateRequested&&!reloading){reloading=true;location.reload();}else checkReady();});
- navigator.serviceWorker.register('./sw.js?v=2.22.0-r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+ navigator.serviceWorker.register('./sw.js?v=2.22.0-r2',{scope:'./',updateViaCache:'none'}).then(reg=>{
  registration=reg;offerUpdate();
  reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'){checkReady();offerUpdate();}if(worker.state==='redundant'&&!ready){hint.textContent='Offline setup incomplete. Reopen online to retry.';}});});
  navigator.serviceWorker.ready.then(checkReady);checkReady();
@@ -3273,6 +3273,9 @@ $('duplicate').textContent='⧉ Duplicate scene';$('duplicate').onclick=()=>dupl
 const priorList=sceneList;sceneList=function(){priorList();const root=$('scenes');[...root.children].forEach((row,i)=>{const b=document.createElement('button');b.type='button';b.className='mini sceneDuplicate';b.textContent='⧉ Duplicate '+String(i+1).padStart(2,'0');b.setAttribute('aria-label','Duplicate scene '+(i+1)+': '+project.scenes[i].name);b.disabled=!!busy();b.onclick=e=>{e.stopPropagation();duplicateScene(i)};row.after(b)});};
 const priorLock=lock;lock=function(on){priorLock(on);document.querySelectorAll('.sceneDuplicate').forEach(b=>b.disabled=on||!!busy())};
 window.mmeSceneDuplication={version:'2.22.0',duplicate:duplicateScene};
+// Canonical portable defaults make export/import/export stable, including fresh script scenes.
+$('save').onclick=()=>{try{const portable=validate(project);download(new Blob([JSON.stringify(portable,null,2)],{type:'application/json'}),'map-motion-project.json');message('Scene JSON exported with both narration lanes and stable portable defaults.')}catch(e){message('JSON export failed: '+e.message)}};
+
 $('appVersion').textContent='Map Motion Engine v2.22.0 · Scene Duplication';
 const guide=document.createElement('details');guide.open=true;guide.innerHTML='<summary>v2.22.0 · Scene Duplication</summary><p>Duplicate any scene from its numbered list action or use Duplicate scene for the selected scene. The independent copy is inserted immediately after the source and selected. Its name, map, camera, overlays, captions, narration text, timing, transitions and hook metadata stay identical; only its scene ID changes. Undo and Redo include the insertion. Projects autosave the copy, and portable JSON and batch snapshots retain it.</p><p>With dual narration, the matching source ID is copied immediately after its counterpart in each language, preserving each lane’s own duration, captions and narration. Unmatched split layouts stay unchanged. No translation, audio splice or time-stretch is performed: attached audio remains unchanged, so review both timelines. Maximum 30 scenes per affected lane. Works with all three platform aspects and existing scene-boundary transitions. No dependencies, watermark or network service.</p>';$('help').querySelector('.panel').append(guide);sceneList();
 })();
