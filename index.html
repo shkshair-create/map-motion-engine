@@ -3356,3 +3356,22 @@ $('cartScope').onchange=sync;$('cartInherit').onclick=()=>commit(true);for(const
 $('appVersion').textContent='Map Motion Engine v2.25.0 · Compass & Scale Bar';const guide=document.createElement('details');guide.open=true;guide.innerHTML='<summary>v2.25.0 · Compass & Scale Bar</summary><p>Scene properties → Compass & scale bar independently enables a procedural gold compass and km or mi scale. Both default off. Each has a preferred corner and 60–150% size. Furniture stays inside 8% side margins and the upper 65% of the picture, away from title/caption platform zones and vignette edges. It relocates around rendered text; if no safe slot exists it hides instead of obscuring text. The compass is north-up: flat maps are north-up and the rotating orthographic globe has no camera roll.</p><p>The scale inverts the current pan/zoom projection at the actual bar latitude, then solves a clean 1/2/5 geodesic distance. It changes with camera movement, latitude and zoom. A local bar is not a uniform scale for an entire distorted map. Outside valid map bounds or the globe limb it hides honestly. Whole project and full selected-scene overrides survive JSON, autosave, Projects, duplication, Undo/Redo and frozen batch snapshots, including matching dual-narration scene IDs. The same final canvas pass supplies preview, MP4 and WebM in 16:9, 9:16 and 1:1. No images, external dependencies, services or watermarks.</p>';$('help').querySelector('.panel').append(guide);sync();draw(current(),current().duration);
 })();
 </script>
+<script>
+/* v2.26 Spotlight Follow: deterministic timeline-space smoothing, shared by all renderers. */
+(()=>{'use strict';
+const defaults={enabled:false,smoothness:.35,zoom:2,offset:0,easing:'cinematic'};
+const number=(v,d,a,b)=>typeof v==='number'&&Number.isFinite(v)?clamp(v,a,b):d;
+function clean(q={}){if(!q||typeof q!=='object')q={};return {enabled:q.enabled===true,smoothness:number(q.smoothness,.35,0,1),zoom:number(q.zoom,2,.5,8),offset:number(q.offset,0,-.5,.5),easing:q.easing==='gentle'?'gentle':'cinematic'}}
+const effective=s=>clean(s?.follow??project.follow);
+const oldValidate=validate;validate=function(raw){const p=oldValidate(raw);if(raw.follow)p.follow=clean(raw.follow);const keep=(a,b)=>a.forEach((s,i)=>{if(b?.[i]?.follow)s.follow=clean(b[i].follow)});keep(p.scenes,raw.scenes);if(p.dualNarration)for(const [k,l] of Object.entries(p.dualNarration.tracks))if(l.scenes)keep(l.scenes,raw.dualNarration?.tracks?.[k]?.scenes);return p};
+function point(s,t){const ps=s.route?.points;if(!ps||ps.length<2)return null;const r=progress(s,'route',t),v=r*(ps.length-1),j=Math.min(ps.length-2,Math.floor(v)),u=v-j;
+if(s.map==='globe'){const p=great(ps[j],ps[j+1],u);return {lon:p[0],lat:p[1]}}
+const a=xy(...ps[j],s),b=xy(...ps[j+1],s);if(s.map!=='india'){const wrap=360/(views[s.map]?.[2]-views[s.map]?.[0]||360)*W;while(b[0]-a[0]>wrap/2)b[0]-=wrap;while(b[0]-a[0]<-wrap/2)b[0]+=wrap}
+const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.min(180,Math.hypot(b[0]-a[0],b[1]-a[1])*.22),x=(1-u)**2*a[0]+2*(1-u)*u*mx+u*u*b[0],y=(1-u)**2*a[1]+2*(1-u)*u*my+u*u*b[1];
+if(s.map==='world'){const p=geo((x%W+W)%W,y,s);return {lon:p[0],lat:p[1]}}const p=geo(x,y,s);return {lon:p[0],lat:p[1]}}
+const wrap=d=>((d+180)%360+360)%360-180;
+function target(s,t,q=effective(s)){const ref=point(s,t+q.offset);if(!ref)return null;const radius=q.smoothness*.65;let lon=0,lat=0,total=0;for(let i=-12;i<=12;i++){const x=i/12,w=(1-x*x)**2,p=point(s,t+q.offset+x*radius);lon+=(ref.lon+wrap(p.lon-ref.lon))*w;lat+=p.lat*w;total+=w}return {lon:ref.lon+wrap(lon/total-ref.lon),lat:lat/total,zoom:q.zoom}}
+const baseCamera=camera;camera=function(s,t){const base=baseCamera(s,t),q=effective(s);if(!q.enabled||!s.route?.points||s.route.points.length<2)return base;const p=target(s,t,q);if(!p)return base;const edge=Math.min(.7,s.duration/4),u=clamp(Math.min(t,s.duration-t)/edge),blend=q.easing==='gentle'?u*u*(3-2*u):u*u*u*(10+u*(-15+6*u));return {lon:base.lon+wrap(p.lon-base.lon)*blend,lat:base.lat+(p.lat-base.lat)*blend,zoom:base.zoom+(p.zoom-base.zoom)*blend}};
+window.mmeFollow={version:'2.26.0',defaults,clean,effective,point,target,camera:(s,t)=>camera(s,t)};
+})();
+</script>
