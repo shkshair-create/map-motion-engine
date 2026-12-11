@@ -1,4 +1,4 @@
-/* Map Motion Engine v2.20.0 — same-origin offline shell. */
+/* Map Motion Engine v2.20.0 — same-origin offline shell; hook templates + preset control isolation. */
 'use strict';
 const CACHE = 'mme-shell-v2.20.0';
 const ROOT = new URL('./', self.location.href);
