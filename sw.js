@@ -1,6 +1,6 @@
-/* Map Motion Engine v2.21.0 — same-origin offline shell; Project Library with atomic local migration and editor preference snapshots. */
+/* Map Motion Engine v2.22.0 — same-origin offline shell; Scene Duplication with atomic history and matching language-lane copies. */
 'use strict';
-const CACHE = 'mme-shell-v2.21.0-r2';
+const CACHE = 'mme-shell-v2.22.0-r1';
 const ROOT = new URL('./', self.location.href);
 const FILES = ['./', './index.html', './map-detail-data.js', './natural-earth-ii-50m.png', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const URLS = new Set(FILES.map(path => new URL(path, ROOT).href));
