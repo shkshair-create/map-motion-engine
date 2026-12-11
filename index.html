@@ -3093,7 +3093,7 @@ const help=document.createElement('details');help.open=true;help.innerHTML='<sum
 <script>
 (()=>{
 'use strict';
-const version='2.22.0', cacheName='mme-shell-v'+version+'-r2';
+const version='2.22.0', cacheName='mme-shell-v'+version+'-r3';
 const host=document.createElement('aside');host.id='mmePwa';host.setAttribute('aria-label','App availability');
 host.innerHTML='<span id="pwaStatus" role="status" aria-live="polite">Online · preparing offline</span><button id="pwaInstall" type="button" hidden>Install app</button><button id="pwaUpdate" type="button" hidden>Update &amp; reload</button><span id="pwaHint"></span>';
 document.querySelector('header').after(host);
@@ -3109,7 +3109,7 @@ window.addEventListener('appinstalled',()=>{deferred=null;install.hidden=true;hi
 update.onclick=()=>{if(!registration?.waiting)return;if(playing||recording||exportJob||window.mmeMic?.busy()||window.mmeTTSCapture?.busy()||window.mmeBatchQueue?.isRunning()){hint.textContent='Stop recording, playback and export before updating. Save your project JSON first.';return;}updateRequested=true;update.disabled=true;registration.waiting.postMessage({type:'SKIP_WAITING'});};
 if('serviceWorker' in navigator && window.isSecureContext){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updateRequested&&!reloading){reloading=true;location.reload();}else checkReady();});
- navigator.serviceWorker.register('./sw.js?v=2.22.0-r2',{scope:'./',updateViaCache:'none'}).then(reg=>{
+ navigator.serviceWorker.register('./sw.js?v=2.22.0-r3',{scope:'./',updateViaCache:'none'}).then(reg=>{
  registration=reg;offerUpdate();
  reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'){checkReady();offerUpdate();}if(worker.state==='redundant'&&!ready){hint.textContent='Offline setup incomplete. Reopen online to retry.';}});});
  navigator.serviceWorker.ready.then(checkReady);checkReady();
@@ -3244,7 +3244,7 @@ function rename(id){const p=data.projects.find(p=>p.id===id),row=[...$('libraryL
 let deleting=null;function remove(id){deleting=id;$('libraryDeleteName').textContent=data.projects.find(p=>p.id===id).name;$('libraryDeleteDialog').showModal()}
 $('libraryDeleteCancel').onclick=()=>$('libraryDeleteDialog').close();$('libraryDeleteConfirm').onclick=()=>{if(busy())return say('Stop playback, recording or export first.');if(!save())return;const next=clone(data),wasOpen=next.open===deleting;next.projects=next.projects.filter(p=>p.id!==deleting);if(!next.projects.length){const p=fresh('Untitled project'),now=Date.now();next.projects.push({id:crypto.randomUUID(),name:p.name,created:now,modified:now,state:{project:p,selected:0,editor:editorState()}})}if(wasOpen)next.open=next.projects[0].id;if(!persist(next))return;$('libraryDeleteDialog').close();if(wasOpen)restore(entry());else render();say('Saved project deleted.')};
 $('librarySave').onclick=()=>{if(busy())return say('Stop playback, recording or export first.');project.name=name($('libraryName').value);$('projectName').value=project.name;if(save(true))say('Saved '+entry().name)};
-$('libraryNew').onclick=()=>{if(busy())return say('Stop playback, recording or export first.');if(save())add(fresh($('libraryName').value),$('libraryName').value)};
+$('libraryNew').onclick=()=>{if(busy())return say('Stop playback, recording or export first.');const label=$('libraryName').value;if(save())add(fresh(label),label)};
 function schedule(){clearTimeout(timer);timer=setTimeout(()=>save(),500)}
 document.addEventListener('input',schedule);document.addEventListener('change',schedule);document.addEventListener('click',schedule);window.addEventListener('pagehide',()=>save());
 window.mmeProjects=Object.freeze({version:'2.21.0',save:()=>save(),list:()=>data?data.projects.map(p=>({id:p.id,name:p.name,modified:p.modified,open:p.id===data.open})):[]});
