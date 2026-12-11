@@ -1,6 +1,6 @@
-/* Map Motion Engine v2.22.0 — same-origin offline shell; Scene Duplication with atomic history and matching language-lane copies. */
+/* Map Motion Engine v2.23.0 — same-origin offline shell; Karaoke captions with whole-word gold highlighting and lane-safe timing. */
 'use strict';
-const CACHE = 'mme-shell-v2.22.0-r3';
+const CACHE = 'mme-shell-v2.23.0-r1';
 const ROOT = new URL('./', self.location.href);
 const FILES = ['./', './index.html', './map-detail-data.js', './natural-earth-ii-50m.png', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const URLS = new Set(FILES.map(path => new URL(path, ROOT).href));
