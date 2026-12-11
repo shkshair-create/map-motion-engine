@@ -3252,3 +3252,31 @@ document.addEventListener('DOMContentLoaded',()=>{try{const raw=localStorage.get
 $('appVersion').textContent='Map Motion Engine v2.21.0 · Project Library';const guide=document.createElement('details');guide.open=true;guide.innerHTML='<summary>v2.21.0 · Project Library</summary><p>Projects opens your named local library. Save current project updates its saved copy; ordinary edits autosave to the open project. Create new project saves the open project first and opens a single empty scene. Open, Duplicate, Rename and Delete are available on every card; deletion requires confirmation. The open project is always named above the editor. Switching projects resets Undo/Redo so histories never cross projects. Templates and imported JSON replace the open project, just as they replaced the single editor before.</p><p>Each saved snapshot preserves the complete project object: scenes, hook scenes, overlays, captions, styles, target aspect, transitions, stingers, music and both narration lanes with embedded audio. Library snapshots also restore intro/outro branding and export resolution, bitrate, filename and codec preference; these remain outside portable JSON. The first launch migrates the old single autosave atomically and retains the original recovery key. Save failures keep the old library intact and show a warning; keep portable Scene JSON backups, especially with audio. Library metadata is app-local and never added to version-1 JSON. Hook bank, batch queue, API keys and other device preferences remain separate global settings. No cloud sync, external dependencies or watermarks.</p>';$('help').querySelector('.panel').append(guide);
 })();
 </script>
+<script>
+// v2.22.0 Scene duplication: preserve payloads; only identity is regenerated.
+(()=>{'use strict';
+function busy(){return playing||recording||exportJob||window.mmeMic?.busy()||window.mmeBatchQueue?.isRunning()||window.mmeTTSCapture?.busy()||$('dualHi')?.disabled}
+function duplicateScene(index=selected){
+ if(busy())return message('Stop playback, recording, audio import or export before duplicating.');
+ if(!Number.isInteger(index)||!project.scenes[index])return;
+ const source=project.scenes[index],lanes=[{scenes:project.scenes,index}];
+ if(project.dualNarration)for(const lane of Object.values(project.dualNarration.tracks)){if(!Array.isArray(lane.scenes))continue;const i=lane.scenes.findIndex(s=>s.id===source.id);if(i>=0)lanes.push({scenes:lane.scenes,index:i});}
+ if(lanes.some(l=>l.scenes.length>=30))return message('Limit: 30 scenes in each affected narration version.');
+ // Flush any pending field edits into their own undo step before mutation.
+ document.dispatchEvent(new Event('change'));
+ setTimeout(()=>{
+ if(busy()||project.scenes[index]!==source)return;
+ const id=crypto.randomUUID();
+ for(const lane of lanes){const copy=clone(lane.scenes[lane.index]);copy.id=id;lane.scenes.splice(lane.index+1,0,copy);}
+ selected=index+1;elapsed=0;refresh();document.dispatchEvent(new Event('change'));
+ message('Scene duplicated immediately after its source. Independent copy selected; attached narration audio is unchanged. Review both language timelines.');
+ },0);
+}
+$('duplicate').textContent='⧉ Duplicate scene';$('duplicate').onclick=()=>duplicateScene();
+const priorList=sceneList;sceneList=function(){priorList();const root=$('scenes');[...root.children].forEach((row,i)=>{const b=document.createElement('button');b.type='button';b.className='mini sceneDuplicate';b.textContent='⧉ Duplicate '+String(i+1).padStart(2,'0');b.setAttribute('aria-label','Duplicate scene '+(i+1)+': '+project.scenes[i].name);b.disabled=!!busy();b.onclick=e=>{e.stopPropagation();duplicateScene(i)};row.after(b)});};
+const priorLock=lock;lock=function(on){priorLock(on);document.querySelectorAll('.sceneDuplicate').forEach(b=>b.disabled=on||!!busy())};
+window.mmeSceneDuplication={version:'2.22.0',duplicate:duplicateScene};
+$('appVersion').textContent='Map Motion Engine v2.22.0 · Scene Duplication';
+const guide=document.createElement('details');guide.open=true;guide.innerHTML='<summary>v2.22.0 · Scene Duplication</summary><p>Duplicate any scene from its numbered list action or use Duplicate scene for the selected scene. The independent copy is inserted immediately after the source and selected. Its name, map, camera, overlays, captions, narration text, timing, transitions and hook metadata stay identical; only its scene ID changes. Undo and Redo include the insertion. Projects autosave the copy, and portable JSON and batch snapshots retain it.</p><p>With dual narration, the matching source ID is copied immediately after its counterpart in each language, preserving each lane’s own duration, captions and narration. Unmatched split layouts stay unchanged. No translation, audio splice or time-stretch is performed: attached audio remains unchanged, so review both timelines. Maximum 30 scenes per affected lane. Works with all three platform aspects and existing scene-boundary transitions. No dependencies, watermark or network service.</p>';$('help').querySelector('.panel').append(guide);sceneList();
+})();
+</script>
