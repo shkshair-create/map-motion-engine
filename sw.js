@@ -1,6 +1,6 @@
 /* Map Motion Engine v2.28.0 — same-origin offline shell; Year / Era Timeline, Thumbnail Export, Spotlight Follow and all scene finishing passes. */
 'use strict';
-const CACHE = 'mme-shell-v2.28.0-r1';
+const CACHE = 'mme-shell-v2.28.0-r2';
 const ROOT = new URL('./', self.location.href);
 const FILES = ['./', './index.html', './map-detail-data.js', './natural-earth-ii-50m.png', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const URLS = new Set(FILES.map(path => new URL(path, ROOT).href));
