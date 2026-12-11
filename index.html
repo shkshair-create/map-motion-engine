@@ -3093,7 +3093,7 @@ const help=document.createElement('details');help.open=true;help.innerHTML='<sum
 <script>
 (()=>{
 'use strict';
-const version='2.25.0', cacheName='mme-shell-v'+version+'-r2';
+const version='2.25.0', cacheName='mme-shell-v'+version+'-r3';
 const host=document.createElement('aside');host.id='mmePwa';host.setAttribute('aria-label','App availability');
 host.innerHTML='<span id="pwaStatus" role="status" aria-live="polite">Online · preparing offline</span><button id="pwaInstall" type="button" hidden>Install app</button><button id="pwaUpdate" type="button" hidden>Update &amp; reload</button><span id="pwaHint"></span>';
 document.querySelector('header').after(host);
@@ -3332,7 +3332,7 @@ const defaults={compass:false,scale:false,compassPosition:'top-left',scalePositi
 function clean(q={}){return {compass:q.compass===true,scale:q.scale===true,compassPosition:positions.includes(q.compassPosition)?q.compassPosition:defaults.compassPosition,scalePosition:positions.includes(q.scalePosition)?q.scalePosition:defaults.scalePosition,compassSize:clamp(Number(q.compassSize)||1,.6,1.5),scaleSize:clamp(Number(q.scaleSize)||1,.6,1.5),units:q.units==='mi'?'mi':'km'}}
 const effective=s=>clean(s?.cartography??project.cartography);
 const priorValidate=validate;validate=function(raw){const p=priorValidate(raw);if(raw.cartography)p.cartography=clean(raw.cartography);const keep=(a,b)=>a.forEach((s,i)=>{if(b?.[i]?.cartography)s.cartography=clean(b[i].cartography)});keep(p.scenes,raw.scenes);if(p.dualNarration)for(const [k,l] of Object.entries(p.dualNarration.tracks))if(l.scenes)keep(l.scenes,raw.dualNarration?.tracks?.[k]?.scenes);return p};
-function unproject(x,y,s,t){const cam=camera(s,t),center=s.map==='globe'?[W/2,H/2]:xy(cam.lon,cam.lat,s);const a=geo(center[0]+(x-W/2)/cam.zoom,center[1]+(y-H/2)/cam.zoom,s);return a&&a.every(Number.isFinite)&&Math.abs(a[1])<=90?a:null}
+function unproject(x,y,s,t){const cam=camera(s,t),center=s.map==='globe'?[W/2,H/2]:xy(cam.lon,cam.lat,s);const a=geo(center[0]+(x-W/2)/cam.zoom,center[1]+(y-H/2)/cam.zoom,s);return a&&a.every(Number.isFinite)&&Math.abs(a[0])<=180&&Math.abs(a[1])<=90?a:null}
 function metric(s,t,x,y,width,units){const a=unproject(x,y,s,t),b=unproject(x+width,y,s,t);if(!a||!b)return null;return haversine(a,b)/(units==='mi'?1.609344:1)}
 function measure(s,t,x,y,maxWidth,units){const max=metric(s,t,x,y,maxWidth,units);if(!max||!Number.isFinite(max))return null;const power=10**Math.floor(Math.log10(max)),v=max/power,target=(v>=5?5:v>=2?2:1)*power;let lo=0,hi=maxWidth;for(let i=0;i<30;i++){const mid=(lo+hi)/2,d=metric(s,t,x,y,mid,units);if(!d)return null;if(d<target)lo=mid;else hi=mid}return {distance:target,width:(lo+hi)/2,units,latitude:unproject(x,y,s,t)[1]}}
 function intersects(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
