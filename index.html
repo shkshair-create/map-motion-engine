@@ -3095,7 +3095,7 @@ const help=document.createElement('details');help.open=true;help.innerHTML='<sum
 <script>
 (()=>{
 'use strict';
-const version='2.30.0', cacheName='mme-shell-v'+version;
+const version='2.31.0', cacheName='mme-shell-v'+version;
 const host=document.createElement('aside');host.id='mmePwa';host.setAttribute('aria-label','App availability');
 host.innerHTML='<span id="pwaStatus" role="status" aria-live="polite">Online · preparing offline</span><button id="pwaInstall" type="button" hidden>Install app</button><button id="pwaUpdate" type="button" hidden>Update &amp; reload</button><span id="pwaHint"></span>';
 document.querySelector('header').after(host);
@@ -3111,7 +3111,7 @@ window.addEventListener('appinstalled',()=>{deferred=null;install.hidden=true;hi
 update.onclick=()=>{if(!registration?.waiting)return;if(playing||recording||exportJob||window.mmeMic?.busy()||window.mmeTTSCapture?.busy()||window.mmeBatchQueue?.isRunning()){hint.textContent='Stop recording, playback and export before updating. Save your project JSON first.';return;}updateRequested=true;update.disabled=true;registration.waiting.postMessage({type:'SKIP_WAITING'});};
 if('serviceWorker' in navigator && window.isSecureContext){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updateRequested&&!reloading){reloading=true;location.reload();}else checkReady();});
- navigator.serviceWorker.register('./sw.js?v=2.27.0-r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+ navigator.serviceWorker.register('./sw.js?v=2.31.0-r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
  registration=reg;offerUpdate();
  reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'){checkReady();offerUpdate();}if(worker.state==='redundant'&&!ready){hint.textContent='Offline setup incomplete. Reopen online to retry.';}});});
  navigator.serviceWorker.ready.then(checkReady);checkReady();
@@ -3520,7 +3520,7 @@ const year=window.mmeYearEra;
 const defaults={style:'both',duration:2.5,after:'row'};
 const text=v=>String(v??'').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,100);
 function style(q={}){return {style:['callout','dot','both'].includes(q?.style)?q.style:'both',duration:clamp(Number(q?.duration)||2.5,.4,10),after:q?.after==='fade'?'fade':'row'}}
-function clean(q={}){return {events:(Array.isArray(q?.events)?q.events:[]).slice(0,40).filter(e=>Number.isInteger(e.ordinal)&&e.ordinal>=-999999&&e.ordinal<=999998&&text(e.label)).map(e=>({ordinal:e.ordinal,label:text(e.label),era:text(e.era)})),style:q?.style?style(q.style):null}}
+function clean(q={}){return {events:(Array.isArray(q?.events)?q.events:[]).slice(0,40).filter(e=>e&&typeof e==='object'&&Number.isInteger(e.ordinal)&&e.ordinal>=-999999&&e.ordinal<=999998&&text(e.label)).map(e=>({ordinal:e.ordinal,label:text(e.label),era:text(e.era)})),style:q?.style?style(q.style):null}}
 function format(s,e){const n=e.ordinal,y=n<0?-n:n+1,q={...s,yearEra:{...year.clean(s.yearEra),start:y,end:y,startEra:n<0?'BCE':'CE',endEra:n<0?'BCE':'CE'}};return year.value(q,0).text+(e.era?' · '+e.era:'')}
 function state(s,t){const q=year.clean(s.yearEra),a=q.startEra==='BCE'?-q.start:q.start-1,b=q.endEra==='BCE'?-q.end:q.end-1,v=year.value(s,t),direction=b>=a?1:-1;return clean(s.timelineEvents).events.map(e=>{const inside=e.ordinal>=Math.min(a,b)&&e.ordinal<=Math.max(a,b),reached=inside&&(v.ordinal-e.ordinal)*direction>=0;const threshold=a===b?0:clamp((e.ordinal-a-direction*.5)/(b-a));return {...e,inside,reached,progress:a===b?.5:(e.ordinal-a)/(b-a),age:t-threshold*s.duration,text:format(s,e)}}).filter(e=>e.inside)}
 const oldValidate=validate;validate=function(raw){const p=oldValidate(raw);p.timelineEventDefaults=style(raw.timelineEventDefaults);const keep=(to,from)=>to?.forEach((s,i)=>s.timelineEvents=clean(from?.[i]?.timelineEvents));keep(p.scenes,raw.scenes);if(p.dualNarration)for(const [k,l]of Object.entries(p.dualNarration.tracks))keep(l.scenes,raw.dualNarration?.tracks?.[k]?.scenes);return p};
