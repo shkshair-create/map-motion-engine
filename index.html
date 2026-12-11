@@ -3402,3 +3402,7 @@ function mapLongitude(s,t,lon){return s.map==='world'&&active(s)?lon+360*Math.ro
 Object.assign(api,{point,target,mapLongitude,camera:(s,t)=>camera(s,t)});
 })();
 </script>
+<script>
+// Keep screen-anchored pins and measurements on the same wrapped world as follow.
+(()=>{const prior=screenGeo;screenGeo=function(p,s,t){return prior([mmeFollow.mapLongitude(s,t,p[0]),p[1]],s,t)}})();
+</script>
