@@ -3095,7 +3095,7 @@ const help=document.createElement('details');help.open=true;help.innerHTML='<sum
 <script>
 (()=>{
 'use strict';
-const version='2.35.0', cacheName='mme-shell-v'+version;
+const version='2.36.0', cacheName='mme-shell-v'+version;
 const host=document.createElement('aside');host.id='mmePwa';host.setAttribute('aria-label','App availability');
 host.innerHTML='<span id="pwaStatus" role="status" aria-live="polite">Online · preparing offline</span><button id="pwaInstall" type="button" hidden>Install app</button><button id="pwaUpdate" type="button" hidden>Update &amp; reload</button><span id="pwaHint"></span>';
 document.querySelector('header').after(host);
@@ -3111,7 +3111,7 @@ window.addEventListener('appinstalled',()=>{deferred=null;install.hidden=true;hi
 update.onclick=()=>{if(!registration?.waiting)return;if(playing||recording||exportJob||window.mmeMic?.busy()||window.mmeTTSCapture?.busy()||window.mmeBatchQueue?.isRunning()){hint.textContent='Stop recording, playback and export before updating. Save your project JSON first.';return;}updateRequested=true;update.disabled=true;registration.waiting.postMessage({type:'SKIP_WAITING'});};
 if('serviceWorker' in navigator && window.isSecureContext){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updateRequested&&!reloading){reloading=true;location.reload();}else checkReady();});
- navigator.serviceWorker.register('./sw.js?v=2.36.0-r1',{scope:'./',updateViaCache:'none'}).then(reg=>{
+ navigator.serviceWorker.register('./sw.js?v=2.36.0-r2',{scope:'./',updateViaCache:'none'}).then(reg=>{
  registration=reg;offerUpdate();
  reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'){checkReady();offerUpdate();}if(worker.state==='redundant'&&!ready){hint.textContent='Offline setup incomplete. Reopen online to retry.';}});});
  navigator.serviceWorker.ready.then(checkReady);checkReady();
@@ -3662,7 +3662,7 @@ $('appVersion').textContent='Map Motion Engine v2.34.0 · Premium Route Styles';
 <script>
 /* v2.35: compose complete feature frames, never an inner map-only pass. */
 (()=>{'use strict';
-const api=window.mmeTransitions,basePaint=draw,paint=(s,t)=>{basePaint(s,t);window.mmeGoldCards?.paint(s,t)};let a=null,b=null;
+const api=window.mmeTransitions,basePaint=draw,paint=(s,t)=>{if(window.mmeCartography)window.mmeCartography.lastObstacles=[];basePaint(s,t);window.mmeGoldCards?.paint(s,t)};let a=null,b=null;
 function buffer(old){if(!old)old=document.createElement('canvas');if(old.width!==W||old.height!==H){old.width=W;old.height=H}return old}
 function boundary(s,t){const i=project.scenes.indexOf(s);if(i<0||!Number.isFinite(t)||t<0||t>s.duration)return null;for(const n of [i,i+1]){if(n<1||n>=project.scenes.length)continue;const before=project.scenes[n-1],after=project.scenes[n],q=api.settings(after),duration=Math.min(q.duration,before.duration,after.duration),half=duration/2,offset=n===i?t:t-s.duration;if(q.type!=='none'&&offset>=-half&&offset<half)return {before,after,q,duration,progress:clamp((offset+half)/duration),outTime:n===i?before.duration:t,inTime:n===i?t:0,index:n}}return null}
 function goldSweep(q,p){const u=p*p*(3-2*p),horizontal=['left','right'].includes(q.direction),reverse=['right','down'].includes(q.direction),span=horizontal?W:H,feather=Math.max(12,span*.055),edge=-feather+(span+2*feather)*u;
