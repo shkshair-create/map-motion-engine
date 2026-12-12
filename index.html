@@ -2088,8 +2088,9 @@ function videoResult(blob,complete,method){if(videoURL)URL.revokeObjectURL(video
 async function deterministicExport(config){
 let audioTrack=null,target=null,muxer=null,encoder=null,surface=null,out=null,output=new Blob([],{type:'video/mp4'}),error=null;
 const count=Math.ceil(movieDuration()*fps),duration=movieDuration(),started=performance.now();
+const profile45=window.mmeExportProfile={version:'2.45.0',status:'running',frames:0,width:config.width,height:config.height,fps,prepareMs:0,setupMs:0,drawMs:0,copyMs:0,videoFrameMs:0,encodeCallMs:0,closeFrameMs:0,yieldMs:0,yieldCount:0,backpressureMs:0,backpressureCount:0,backpressureRequestedMs:0,flushMs:0,audioMs:0,finalizeMs:0,totalMs:0,unattributedMs:0,bytes:0};let mark45=performance.now();
 try{
-audioTrack=padStingerAudio(await prepareAudio());
+audioTrack=padStingerAudio(await prepareAudio());profile45.prepareMs+=performance.now()-mark45;mark45=performance.now();
 // Keep encoded payloads in immutable Blob storage, not a growing JS ArrayBuffer.
 // Non-fast-start MP4 writes media progressively and releases sample.data per chunk.
 // The final mdat header is a positional rewrite; preserve its surrounding bytes.
@@ -2099,17 +2100,19 @@ encoder=new VideoEncoder({output:(chunk,meta)=>{try{muxer.addVideoChunk(chunk,me
 encoder.configure(config);
 surface=document.createElement('canvas');surface.width=config.width;surface.height=config.height;out=surface.getContext('2d');
 const frameOptions={timestamp:0,duration:Math.round(1000000/fps)},encodeOptions=[{keyFrame:false},{keyFrame:true}];
+profile45.setupMs+=performance.now()-mark45;
 for(let i=0;i<count;i++){
 if(cancelExport)throw Error('Export cancelled.');if(error)throw error;
-drawMovie(i/fps);if(surface)out.drawImage(c,0,0,surface.width,surface.height);
+mark45=performance.now();drawMovie(i/fps);profile45.drawMs+=performance.now()-mark45;mark45=performance.now();if(surface)out.drawImage(c,0,0,surface.width,surface.height);profile45.copyMs+=performance.now()-mark45;
 frameOptions.timestamp=Math.round(i*1000000/fps);
-let frame=new VideoFrame(surface||c,frameOptions);
-try{encoder.encode(frame,encodeOptions[i%60===0?1:0])}finally{frame.close()}
-if(i%6===0){exportProgress(i+1,count,started);elapsed=i/fps;updateClock();message('Encoding MP4 · '+Math.round((i+1)/count*100)+'% · '+(i+1)+' / '+count+' frames');await new Promise(r=>setTimeout(r,0))}
-while(encoder.encodeQueueSize>6){if(cancelExport)throw Error('Export cancelled.');if(error)throw error;await new Promise(r=>setTimeout(r,4))}
+mark45=performance.now();let frame=new VideoFrame(surface||c,frameOptions);profile45.videoFrameMs+=performance.now()-mark45;
+mark45=performance.now();try{encoder.encode(frame,encodeOptions[i%60===0?1:0])}finally{profile45.encodeCallMs+=performance.now()-mark45;mark45=performance.now();frame.close();profile45.closeFrameMs+=performance.now()-mark45}profile45.frames++;
+if(i%6===0){exportProgress(i+1,count,started);elapsed=i/fps;updateClock();message('Encoding MP4 · '+Math.round((i+1)/count*100)+'% · '+(i+1)+' / '+count+' frames');mark45=performance.now();await new Promise(r=>setTimeout(r,0));profile45.yieldMs+=performance.now()-mark45;profile45.yieldCount++}
+while(encoder.encodeQueueSize>6){if(cancelExport)throw Error('Export cancelled.');if(error)throw error;mark45=performance.now();await new Promise(r=>setTimeout(r,4));profile45.backpressureMs+=performance.now()-mark45;profile45.backpressureCount++;profile45.backpressureRequestedMs+=4}
 }
-await encoder.flush();if(error)throw error;await encodeAudio(audioTrack,muxer);if(cancelExport)throw Error('Export cancelled.');audioTrack=null;muxer.finalize();exportProgress(count,count,started);elapsed=duration;updateClock();return output;
+mark45=performance.now();await encoder.flush();profile45.flushMs+=performance.now()-mark45;if(error)throw error;mark45=performance.now();await encodeAudio(audioTrack,muxer);profile45.audioMs+=performance.now()-mark45;if(cancelExport)throw Error('Export cancelled.');audioTrack=null;mark45=performance.now();muxer.finalize();profile45.finalizeMs+=performance.now()-mark45;profile45.bytes=output.size;profile45.status='complete';exportProgress(count,count,started);elapsed=duration;updateClock();return output;
 }finally{
+profile45.totalMs=performance.now()-started;profile45.unattributedMs=profile45.totalMs-['prepareMs','setupMs','drawMs','copyMs','videoFrameMs','encodeCallMs','closeFrameMs','yieldMs','backpressureMs','flushMs','audioMs','finalizeMs'].reduce((a,k)=>a+profile45[k],0);if(profile45.status!=='complete')profile45.status='interrupted';
 if(encoder&&encoder.state!=='closed')encoder.close();
 if(surface){surface.width=0;surface.height=0}
 out=null;surface=null;encoder=null;audioTrack=null;muxer=null;target=null;output=null;
