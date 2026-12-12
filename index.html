@@ -3951,3 +3951,27 @@ $('appVersion').textContent='Map Motion Engine v2.46.0 · Export Profiler';const
 document.addEventListener('change',()=>render());setInterval(()=>{if(!exportJob&&!recording)render()},1500);render(true);
 })();
 </script>
+<!-- v2.47 queue durability upgrade -->
+<script>
+/* v2.47 durable sequential queue; existing renderer and single-export path stay untouched. */
+(()=>{'use strict';
+const q=window.mmeBatchQueue, PREFIX='mme-batch-project-', RECOVERY='mme-queue-recovery-v247';if(!q)return;
+let owner=null,restoring=false,wake=null,wakeGeneration=0;
+const previousValidate=validate;
+function portable(list){return (Array.isArray(list)?list:[]).slice(0,12).filter(j=>j&&j.settings&&j.project).map(j=>{const raw={...j.project};delete raw.exportQueue;const p=previousValidate(raw);delete p.exportQueue;return {id:typeof j.id==='string'&&/^[a-z0-9-]{36}$/i.test(j.id)?j.id:crypto.randomUUID(),name:String(j.name||p.name||'Untitled').slice(0,120),settings:{aspect:j.settings.aspect,resolution:String(j.settings.resolution||'720'),bitrate:String(j.settings.bitrate||'5000000'),webm:!!j.settings.webm,name:String(j.settings.name||'map-motion-engine').slice(0,120)},status:j.status==='exporting'?'failed':['pending','done','failed'].includes(j.status)?j.status:'pending',progress:j.status==='done'?1:0,note:j.status==='exporting'?'Interrupted during export. No completed file confirmed; retry explicitly.':String(j.note||'').slice(0,250),project:p}})}
+validate=function(raw){const p=previousValidate(raw);p.exportQueue=portable(raw.exportQueue);return p};
+function capture(){const target=owner||project;target.exportQueue=q.items().map(j=>{let p;try{p=q.read(j)}catch{return null}delete p.exportQueue;return {...j,settings:{...j.settings},project:p}}).filter(Boolean);return target}
+function durable(){const p=capture();try{localStorage.setItem(RECOVERY,JSON.stringify({name:p.name,queue:p.exportQueue}));return true}catch{q.setNotice('Queue recovery could not be saved. Free local storage; export Scene JSON before leaving.');return false}}
+function restore(){if(restoring||q.isRunning())return;restoring=true;try{const jobs=portable(project.exportQueue);q.items().splice(0,q.items().length);for(const j of jobs){const p=j.project;delete j.project;localStorage.setItem(PREFIX+j.id,JSON.stringify(p));q.items().push(j)}q.persist();q.render()}catch(e){q.setNotice('Queue restore failed: '+e.message)}finally{restoring=false}}
+const persist=q.persist;q.persist=function(){if(!restoring&&q.isRunning()){const active=q.items().find(j=>j.status==='exporting');if(active&&project!==owner){const p=clone(project);delete p.exportQueue;try{localStorage.setItem(PREFIX+active.id,JSON.stringify(p))}catch{ return false }}if(!durable())return false}return persist()};
+const setRunning=q.setRunning;q.setRunning=function(value){if(value){owner=project;durable();const generation=++wakeGeneration;if(q.items().filter(j=>j.status==='pending').length>1&&navigator.wakeLock?.request)navigator.wakeLock.request('screen').then(lock=>{if(generation===wakeGeneration&&q.isRunning())wake=lock;else lock.release().catch(()=>{})}).catch(()=>{})}else{durable();++wakeGeneration;wake?.release().catch(()=>{});wake=null}setRunning(value);if(!value){owner=null;window.mmeProjects?.save()}};
+const oldRefresh=refresh;refresh=function(...args){const r=oldRefresh.apply(this,args);if(!q.isRunning()&&!restoring)restore();return r};
+const render=q.render;q.render=function(){render();const list=$('bqList');[...list.children].forEach((li,i)=>{const item=q.items()[i];if(item.status==='failed'){const b=document.createElement('button');b.textContent='Retry failed job';b.disabled=q.isRunning();b.onclick=()=>{item.status='pending';item.progress=0;item.note='Retry requested';persist();durable();q.render()};li.append(b)}})};
+const run=$('bqRun').onclick;$('bqRun').onclick=async()=>{durable();await run();durable();window.mmeProjects?.save()};
+function changed(e){if(q.isRunning()||!$('batchQueue').contains(e.target))return;queueMicrotask(()=>{durable();window.mmeProjects?.save();q.render()})}document.addEventListener('click',changed);document.addEventListener('change',changed);
+window.addEventListener('pagehide',()=>{if(q.isRunning())durable()});
+document.addEventListener('DOMContentLoaded',()=>{try{const recovery=JSON.parse(localStorage.getItem(RECOVERY)||'null');if(recovery?.name===project.name&&Array.isArray(recovery.queue)&&recovery.queue.some(j=>j.status==='exporting'))project.exportQueue=recovery.queue;if(project.exportQueue?.length)restore();else{durable();q.render()}}catch(e){q.setNotice('Queue recovery unavailable; original projects are unchanged.')}},{once:true});
+q.version='2.47.0';q.capture=capture;q.restore=restore;
+const info=document.createElement('p');info.className='fine';info.textContent='Queue snapshots travel with Scene JSON and the open Project Library project. Interrupted jobs fail and need explicit retry. Keep this tab visible; screen wake lock is requested when supported for multi-job runs. Allow multiple downloads. Done means download requested, not proof it was saved.';$('bqList').before(info);
+})();
+</script>
