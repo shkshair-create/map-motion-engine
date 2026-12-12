@@ -2998,7 +2998,7 @@ else if(q.type==='zoom'){const push=!positive,amount=Math.sin(Math.PI*p);for(con
 else{ctx.drawImage(a,0,0);ctx.globalAlpha=u;ctx.drawImage(b,0,0);ctx.globalAlpha=1;if(q.type==='shimmer'&&p>0&&p<1){ctx.save();ctx.translate(W*(-.3+1.6*u),0);ctx.rotate(.2);const band=W*.14,g=ctx.createLinearGradient(-band,0,band,0);g.addColorStop(0,'#d9ad6200');g.addColorStop(.5,'rgba(225,185,110,'+(.24*Math.sin(Math.PI*p))+')');g.addColorStop(1,'#d9ad6200');ctx.fillStyle=g;ctx.fillRect(-band,-W,band*2,H+W*2);ctx.restore()}}
 }finally{ctx.restore()}}
 api.paintLegacy=function(s,t){const i=project.scenes.indexOf(s),q=api.settings(s),duration=Math.min(q.duration,s?.duration||q.duration);if(i<1||q.type==='none'||!Number.isFinite(t)||t<0||t>=duration)return baseDraw(s,t);outgoing=buffer(outgoing);incoming=buffer(incoming);const prev=project.scenes[i-1];baseDraw(prev,prev.duration);outgoing.getContext('2d').drawImage(c,0,0);baseDraw(s,t);incoming.getContext('2d').drawImage(c,0,0);composite(outgoing,incoming,q,clamp(t/duration));api.frames++;document.getElementById('sceneTransitions').dataset.lastFrame=JSON.stringify({type:q.type,scene:i,progress:t/duration,width:W,height:H});};
-api.compositeLegacy=composite;api.frames=0;api.version='2.16.0';api.releaseBuffers=()=>{outgoing=incoming=null};
+draw=baseDraw;api.compositeLegacy=composite;api.frames=0;api.version='2.16.0';api.releaseBuffers=()=>{outgoing=incoming=null};
 const stopCore=stop;stop=function(...args){try{return stopCore(...args)}finally{api.releaseBuffers();api.sync()}};
 $('trDirection').options[0].textContent='Left / zoom push-in';$('trDirection').options[1].textContent='Right / zoom pull-out';
 $('appVersion').textContent='Map Motion Engine v2.16.0 · Scene Transitions Library';
