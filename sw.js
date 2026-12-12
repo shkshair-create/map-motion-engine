@@ -1,6 +1,6 @@
 /* Map Motion Engine v2.45.0 — same-origin offline shell; Performance Polish, Minimap Inset, Place-label Density & Safe Areas, Lower-thirds & Name Plates, Narration Sync, Event Icon Stamps, Cinematic Camera Drift, Image Overlays, Ayat / Quote Gold Cards, Cinematic Scene Transitions, Premium Route Styles, Place & City Labels, Dated Conquest Keyframes, Timeline Event Markers, Hijri Calendar Timeline, Animated Empire Borders, Year / Era Timeline, Thumbnail Export, Spotlight Follow and all scene finishing passes. */
 'use strict';
-const CACHE = 'mme-shell-v2.45.0';
+const CACHE = 'mme-shell-v2.45.0-offline-ready-1';
 const ROOT = new URL('./', self.location.href);
 const FILES = ['./', './index.html', './minimap.js', './map-detail-data.js', './natural-earth-ii-50m.png', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const URLS = new Set(FILES.map(path => new URL(path, ROOT).href));
