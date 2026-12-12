@@ -3769,3 +3769,19 @@ for(const p of $('help').querySelectorAll('p'))if(p.textContent.includes('JPEG p
 /* v2.37: preflight failures must not leave the editor locked. */
 (()=>{'use strict';const start=$('export').onclick;$('export').onclick=async function(e){try{return await start.call(this,e)}catch(error){exportJob=false;cancelExport=false;lock(false);sceneList();message('Export stopped: '+error.message)}};})();
 </script>
+<script>
+/* v2.38 Cinematic camera drift: deterministic scene-local camera transform. */
+(()=>{'use strict';
+const modes=['none','zoom-in','zoom-out','left','right','up','down','orbit'];
+function clean(v){v=v&&typeof v==='object'?v:{};return {mode:modes.includes(v.mode)?v.mode:'none',intensity:v.intensity==='medium'?'medium':'subtle',lon:Number.isFinite(v.lon)?clamp(v.lon,-180,180):0,lat:Number.isFinite(v.lat)?clamp(v.lat,-85,85):0}}
+function effective(s){return clean(s?.drift||project.driftDefaults)}
+const previousValidate=validate;validate=function(raw){const p=previousValidate(raw);p.driftDefaults=clean(raw.driftDefaults);const keep=(a,b)=>a?.forEach((s,i)=>{if(b?.[i]?.drift)s.drift=clean(b[i].drift)});keep(p.scenes,raw.scenes);if(p.dualNarration)for(const[k,l]of Object.entries(p.dualNarration.tracks))keep(l.scenes,raw.dualNarration?.tracks?.[k]?.scenes);return p};
+const previousCamera=camera;
+function suppressed(s){return !!(window.mmeFollow?.effective(s).enabled&&s.route?.points?.length>=2)}
+function transform(s,t,base){const q=effective(s);if(q.mode==='none'||suppressed(s)||reduced)return base;const u=clamp(t/s.duration),p=u*u*u*(10+u*(-15+6*u)),a=q.intensity==='medium'?.09:.045,z=base.zoom,span=views[s.map]||views.world,dx=(span[2]-span[0])*a/z,dy=(span[3]-span[1])*a/z;let lon=base.lon,lat=base.lat,zoom=z;
+if(q.mode==='zoom-in')zoom=z*(1+a*p);else if(q.mode==='zoom-out')zoom=z*(1+a*(1-p));else if(q.mode==='left')lon-=dx*p;else if(q.mode==='right')lon+=dx*p;else if(q.mode==='up')lat+=dy*p;else if(q.mode==='down')lat-=dy*p;else if(q.mode==='orbit'){const theta=(p-.5)*Math.PI/3;lon=q.lon+dx*Math.sin(theta);lat=q.lat+dy*.5*(Math.cos(theta)-1);zoom=z*(1+a*.25*Math.sin(Math.PI*p))}
+return {lon:clamp(lon,-180,180),lat:clamp(lat,-85,85),zoom:clamp(zoom,.5,5.5)}}
+camera=function(s,t){return transform(s,t,previousCamera(s,t))};
+window.mmeDrift={version:'2.38.0',modes,clean,effective,suppressed,transform,baseCamera:previousCamera,camera:(s,t)=>camera(s,t)};
+})();
+</script>
