@@ -4221,3 +4221,22 @@ const note=document.createElement('p');note.className='fine';note.textContent='D
 try{const warning=sessionStorage.getItem('mme-restore-warning-v254');if(warning){$('rpStatus').textContent=warning;$('mmeRestorePoints').querySelector('summary').textContent='Restore points · backup needs attention';sessionStorage.removeItem('mme-restore-warning-v254')}}catch{}
 })();
 </script>
+<script>
+// v2.55.0 Library Queue: saved snapshots only, explicit additions and explicit run.
+(()=>{'use strict';
+const q=window.mmeBatchQueue,list=document.getElementById('libraryList'),chosen=new Set();let multi=false;
+const bar=document.createElement('div');bar.className='row';bar.style.flexWrap='wrap';
+const toggle=document.createElement('button');toggle.type='button';toggle.className='mini';toggle.id='lqToggle';toggle.textContent='Select projects';toggle.setAttribute('aria-pressed','false');
+const add=document.createElement('button');add.type='button';add.id='lqAdd';add.textContent='Add selected to queue';add.hidden=true;
+const note=document.createElement('p');note.className='fine';note.id='lqStatus';note.setAttribute('role','status');note.setAttribute('aria-live','polite');
+bar.append(toggle,add);list.before(bar,note);
+function entries(){return [...(window.mmeProjects?.list()||[])].sort((a,b)=>b.modified-a.modified)}
+function blocked(){return q.isRunning()||playing||recording||exportJob||window.mmeQueueResume?.pending()||window.mmeRestorePoints?.restoring()}
+function say(text){note.textContent=text}
+function sync(){toggle.setAttribute('aria-pressed',String(multi));toggle.textContent=multi?'Done selecting':'Select projects';add.hidden=!multi;add.disabled=!chosen.size||!!blocked();add.textContent='Add selected to queue ('+chosen.size+')';for(const el of list.querySelectorAll('.lqCheck')){el.hidden=!multi;el.querySelector('input').checked=chosen.has(el.dataset.id)}for(const el of list.querySelectorAll('.lqQueue'))el.disabled=!!blocked()}
+function queue(ids){if(blocked())return say('Stop playback/export and resolve saved queue recovery before adding projects.');const ordered=entries().filter(e=>ids.has(e.id));if(!ordered.length)return say('Select at least one saved project.');const room=12-q.items().length;if(ordered.length>room)return say('Queue limit is 12 jobs. '+room+' slot(s) available; '+ordered.length+' selected. Nothing added. Select fewer or remove queued jobs.');let count=0;try{const saved=JSON.parse(localStorage.getItem('mme-library-v1')||'null');for(const entry of ordered){const item=saved?.projects.find(p=>p.id===entry.id);if(!item)throw Error('Saved project unavailable; refresh the library.');const p=JSON.parse(JSON.stringify(item.state.project));delete p.exportQueue;delete p.exportReports;delete p.exportReport;delete p.profilerReport;q.add(p);chosen.delete(entry.id);count++}say(count+' fresh not-started job(s) added in library order. Use Run queue to start. Default preset, or current export settings when no default, applies.')}catch(e){say(count+' added; remaining projects were not added: '+e.message)}sync()}
+function decorate(){const all=entries(),valid=new Set(all.map(e=>e.id));for(const id of chosen)if(!valid.has(id))chosen.delete(id);[...list.children].forEach((row,i)=>{const entry=all[i];if(!entry||row.querySelector('.lqQueue'))return;const label=document.createElement('label');label.className='lqCheck';label.dataset.id=entry.id;label.style.cssText='display:inline-flex;align-items:center;gap:8px';const box=document.createElement('input');box.type='checkbox';box.setAttribute('aria-label','Select '+entry.name);box.onchange=()=>{box.checked?chosen.add(entry.id):chosen.delete(entry.id);sync()};label.append(box,document.createTextNode('Select project'));const button=document.createElement('button');button.type='button';button.className='mini lqQueue';button.textContent='Queue';button.setAttribute('aria-label','Queue '+entry.name);button.onclick=()=>queue(new Set([entry.id]));row.querySelector('.row')?.append(button);row.prepend(label)});sync()}
+toggle.onclick=()=>{multi=!multi;if(!multi)chosen.clear();sync()};add.onclick=()=>queue(new Set(chosen));new MutationObserver(decorate).observe(list,{childList:true});const render=q.render;q.render=function(){render();sync()};decorate();
+window.mmeLibraryQueue={version:'2.55.0'};
+})();
+</script>
