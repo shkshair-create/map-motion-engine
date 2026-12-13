@@ -4240,3 +4240,10 @@ toggle.onclick=()=>{multi=!multi;if(!multi)chosen.clear();sync()};add.onclick=()
 window.mmeLibraryQueue={version:'2.55.0'};
 })();
 </script>
+<style>#libraryList .lqCheck[hidden],#lqAdd[hidden]{display:none!important}</style>
+<script>
+(()=>{'use strict';
+$('appVersion').textContent='Map Motion Engine v2.55.0 · Library Queue';
+const help=document.createElement('details');help.innerHTML='<summary>v2.55.0 / Library Queue</summary><p>Projects: Queue on any saved project adds a fresh not-started snapshot without opening it. Select projects enables checkboxes; only Add selected to queue adds jobs, in the displayed library order (most recently modified first), not checkbox tap order. Done selecting clears selection. No exports run until the existing Run queue action.</p><p>The twelve-job cap includes completed and failed jobs. An oversized selection adds nothing: select fewer or remove queue items. A storage failure reports how many were added and leaves remaining selections available. Saved project content is frozen at addition, excluding its old queue and export reports. New jobs use the default export preset, or current export settings if there is no default, just like new/imported jobs. Saved per-project output settings are not applied by these library controls. Resolve any saved queue recovery notice before adding.</p><p>Bulk addition creates no restore point because it is not destructive. Existing queue resume, restore points, presets, reports, ETA, retries, alerts and single export remain available. Offline and same-origin only; no new dependencies or AI calls. Fresh jobs do not claim prior rendering. Done still means download requested, not proof of a saved file. Redmi 8 / Galaxy J7 Prime timings and overnight behavior remain owner-device tests.</p>';$('help').querySelector('.panel').append(help);
+})();
+</script>
