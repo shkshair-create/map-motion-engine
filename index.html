@@ -3101,7 +3101,7 @@ const help=document.createElement('details');help.open=true;help.innerHTML='<sum
 <script>
 (()=>{
 'use strict';
-const version='2.51.0', cacheName='mme-shell-v'+version;
+const version='2.52.0', cacheName='mme-shell-v'+version;
 const host=document.createElement('aside');host.id='mmePwa';host.setAttribute('aria-label','App availability');
 host.innerHTML='<span id="pwaStatus" role="status" aria-live="polite">Online · preparing offline</span><button id="pwaInstall" type="button" hidden>Install app</button><button id="pwaUpdate" type="button" hidden>Update &amp; reload</button><span id="pwaHint"></span>';
 document.querySelector('header').after(host);
@@ -3117,7 +3117,7 @@ window.addEventListener('appinstalled',()=>{deferred=null;install.hidden=true;hi
 update.onclick=()=>{if(!registration?.waiting)return;if(playing||recording||exportJob||window.mmeMic?.busy()||window.mmeTTSCapture?.busy()||window.mmeBatchQueue?.isRunning()){hint.textContent='Stop recording, playback and export before updating. Save your project JSON first.';return;}updateRequested=true;update.disabled=true;registration.waiting.postMessage({type:'SKIP_WAITING'});};
 if('serviceWorker' in navigator && window.isSecureContext){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updateRequested&&!reloading){reloading=true;location.reload();}else checkReady();});
- navigator.serviceWorker.register('./sw.js?v=2.51.0',{scope:'./',updateViaCache:'none'}).then(reg=>{
+ navigator.serviceWorker.register('./sw.js?v=2.52.0',{scope:'./',updateViaCache:'none'}).then(reg=>{
  registration=reg;offerUpdate();
  reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'){checkReady();offerUpdate();}if(worker.state==='redundant'&&!ready){hint.textContent='Offline setup incomplete. Reopen online to retry.';}});});
  navigator.serviceWorker.ready.then(checkReady);checkReady();
@@ -4143,5 +4143,13 @@ const oldPick=$('epPick').onchange;$('epPick').onchange=()=>{oldPick();q.render(
 // then a microtask applies the chosen default after Library-specific settings are restored.
 Object.assign(A,{applyJob});q.render();
 $('appVersion').textContent='Map Motion Engine v2.52.0 · Export Presets';const help=document.createElement('details');help.innerHTML='<summary>v2.52.0 / Export Presets</summary><p>Local video export → Export presets (collapsed). Save up to twelve named combinations: resolution, fixed 30 fps target, bitrate / quality, MP4 preference with WebM fallback or WebM compatibility, and output filename. Select and apply to single export, or use a job’s Apply selected preset button. Update selected captures the current settings and name; delete leaves existing jobs unchanged.</p><p>Apply to all requires a separate review and confirmation; changing the queue invalidates that review. Snapshots, content, status, order, auto-retry, alerts and ETA are untouched. New jobs can use current settings (including Library snapshot export settings) or a chosen default preset. A default never changes the editor or existing jobs. Reload never starts exports. FPS remains the existing fixed 30 target, not a measured speed or a new FPS control.</p><p>Presets change output settings only. They never call scene-aspect editing: cross-aspect single exports scale the existing canvas; adjust scene framing separately if desired. Portable JSON has only names and settings, no project content; validated merge updates matching IDs, refuses overflow without eviction, and preserves this browser’s default. Export a backup before clearing browser storage. No dependencies, network services, AI calls, fonts or watermarks added. Real-device, visual, audible and screen-reader review remain owner tests.</p>';$('help').querySelector('.panel').append(help);
+})();
+</script>
+<script>
+/* v2.52 durable defaults on every add path and a reusable JSON download link. */
+(()=>{'use strict';const A=mmeExportPresets,q=mmeBatchQueue,add=q.add;q.add=function(...args){const id=add.apply(this,args);q.render();return id};for(const [id,event]of [['bqAdd','onclick'],['bqImport','onchange']]){const prior=$(id)[event];$(id)[event]=async function(...args){try{return await prior.apply(this,args)}finally{q.render()}}}
+$('mmeExportPresets').addEventListener('click',()=>queueMicrotask(()=>{A.render()}));
+let url=null;const link=document.createElement('a');link.id='epDownload';link.hidden=true;link.textContent='Download last preset backup again';link.download='mme-export-presets.json';$('epExport').after(link);$('epExport').onclick=()=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([JSON.stringify(A.portable(),null,2)],{type:'application/json'}));link.href=url;link.hidden=false;link.click();A.status('Preset JSON ready. Download again link remains available until the next backup or reload.');};
+const confirm=$('epConfirm').onclick;$('epConfirm').onclick=function(){const before=q.items().map(j=>({name:j.name,settings:{...j.settings,fps:30}}));confirm();if($('epStatus').textContent.startsWith('Applied '))A.status($('epStatus').textContent+' Changes: '+q.items().map((j,i)=>j.name+': '+A.diff(before[i].settings,{...j.settings,fps:30})).join(' | '));};
 })();
 </script>
