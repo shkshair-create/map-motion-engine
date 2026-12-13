@@ -4277,3 +4277,16 @@ window.mmeQueueRunLog={version:'2.61.0',key:KEY,entries:()=>clone(entries),text:
 <script>
 (()=>{'use strict';$('appVersion').textContent='Map Motion Engine v2.61.0 · Queue Run Log';mmeBatchQueue.version='2.61.0';const d=document.createElement('details');d.innerHTML='<summary>v2.61.0 / Queue Run Log</summary><p>Queue run log retains the last 10 finished runs locally; oldest is dropped. Completed, failed-over and all-skipped finishes record actual start/end timestamps, succeeded/failed/skipped counts and per-job outcomes. Skipped jobs are not run and have no measured duration. Attempt time sums recorded measured attempts, excluding retry waits and queue pauses. Done means download requested, never proof of a saved video. Cancelled or interrupted runs do not invent a completed entry.</p><p>Export log TXT keeps plain readable evidence. Clear run log affects only this log, not queue, batches or library. Local storage can fail: export before leaving if warned. Restore points and their full-state portable backups include the log; ordinary Scene JSON, saved batches and portable batch JSON do not. Old backups without a log restore an empty log. No services, dependencies, fonts or watermarks. Device performance remains untested.</p>';$('help').querySelector('.panel').append(d)})();
 </script>
+
+<script>
+/* v2.62 Re-queue Jobs: state changes only; historical run evidence is immutable. */
+(()=>{'use strict';const q=window.mmeBatchQueue;if(!q)return;
+const blocked=()=>q.isRunning()||playing||recording||exportJob||window.mmeQueueResume?.pending()||window.mmeRestorePoints?.restoring();
+function requeue(id){if(blocked())return false;const j=q.items().find(j=>j.id===id);if(!j||!['done','failed'].includes(j.status))return false;
+const before={...j};j.status='pending';j.progress=0;j.note='Re-queued explicitly; earlier run outcomes remain in the run log.';j.skipped=false;
+if(!q.persist()){Object.assign(j,before);if(!Object.hasOwn(before,'skipped'))delete j.skipped;q.persist();q.setNotice('Re-queue was not saved; job kept its previous state. Free storage and try again.');q.render();return false}
+q.setNotice('Job returned to pending at the same position. Nothing runs until Run queue. Earlier run log unchanged.');q.render();return true}
+const render=q.render;q.render=function(){render();[...$('bqList').children].forEach((li,i)=>{const j=q.items()[i];for(const b of li.querySelectorAll('button'))if(b.textContent==='Retry failed job')b.remove();if(!j||q.isRunning()||!['done','failed'].includes(j.status))return;const b=document.createElement('button');b.type='button';b.className='mini';b.textContent='Re-queue';b.title='Return this job to pending';b.setAttribute('aria-label','Re-queue · '+j.name);b.dataset.requeue=j.id;b.style.cssText='min-width:44px;min-height:44px;margin-inline:3px';b.disabled=!!blocked();b.onclick=()=>requeue(j.id);li.append(b)})};
+window.mmeQueueRequeue={version:'2.62.0',requeue};q.render();
+})();
+</script>
