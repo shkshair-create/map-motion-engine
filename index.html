@@ -3101,7 +3101,7 @@ const help=document.createElement('details');help.open=true;help.innerHTML='<sum
 <script>
 (()=>{
 'use strict';
-const version='2.56.0', cacheName='mme-shell-v'+version;
+const version='2.57.0', cacheName='mme-shell-v'+version;
 const host=document.createElement('aside');host.id='mmePwa';host.setAttribute('aria-label','App availability');
 host.innerHTML='<span id="pwaStatus" role="status" aria-live="polite">Online · preparing offline</span><button id="pwaInstall" type="button" hidden>Install app</button><button id="pwaUpdate" type="button" hidden>Update &amp; reload</button><span id="pwaHint"></span>';
 document.querySelector('header').after(host);
@@ -3117,7 +3117,7 @@ window.addEventListener('appinstalled',()=>{deferred=null;install.hidden=true;hi
 update.onclick=()=>{if(!registration?.waiting)return;if(playing||recording||exportJob||window.mmeMic?.busy()||window.mmeTTSCapture?.busy()||window.mmeBatchQueue?.isRunning()){hint.textContent='Stop recording, playback and export before updating. Save your project JSON first.';return;}updateRequested=true;update.disabled=true;registration.waiting.postMessage({type:'SKIP_WAITING'});};
 if('serviceWorker' in navigator && window.isSecureContext){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updateRequested&&!reloading){reloading=true;location.reload();}else checkReady();});
- navigator.serviceWorker.register('./sw.js?v=2.56.0',{scope:'./',updateViaCache:'none'}).then(reg=>{
+ navigator.serviceWorker.register('./sw.js?v=2.57.0',{scope:'./',updateViaCache:'none'}).then(reg=>{
  registration=reg;offerUpdate();
  reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'){checkReady();offerUpdate();}if(worker.state==='redundant'&&!ready){hint.textContent='Offline setup incomplete. Reopen online to retry.';}});});
  navigator.serviceWorker.ready.then(checkReady);checkReady();
@@ -4247,4 +4247,4 @@ $('appVersion').textContent='Map Motion Engine v2.55.0 · Library Queue';
 const help=document.createElement('details');help.innerHTML='<summary>v2.55.0 / Library Queue</summary><p>Projects: Queue on any saved project adds a fresh not-started snapshot without opening it. Select projects enables checkboxes; only Add selected to queue adds jobs, in the displayed library order (most recently modified first), not checkbox tap order. Done selecting clears selection. No exports run until the existing Run queue action.</p><p>The twelve-job cap includes completed and failed jobs. An oversized selection adds nothing: select fewer or remove queue items. A storage failure reports how many were added and leaves remaining selections available. Saved project content is frozen at addition, excluding its old queue and export reports. New jobs use the default export preset, or current export settings if there is no default, just like new/imported jobs. Saved per-project output settings are not applied by these library controls. Resolve any saved queue recovery notice before adding.</p><p>Bulk addition creates no restore point because it is not destructive. Existing queue resume, restore points, presets, reports, ETA, retries, alerts and single export remain available. Offline and same-origin only; no new dependencies or AI calls. Fresh jobs do not claim prior rendering. Done still means download requested, not proof of a saved file. Redmi 8 / Galaxy J7 Prime timings and overnight behavior remain owner-device tests.</p>';$('help').querySelector('.panel').append(help);
 })();
 </script>
-<script src="./saved-batches.js"></script>
+<script src="./saved-batches.js?v=2.57.0"></script>
