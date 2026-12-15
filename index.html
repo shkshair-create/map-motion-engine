@@ -4007,7 +4007,7 @@ const numbers=[...phases.map(x=>x[0]),'frames','copiedFrames','width','height','
 const tag=v=>String(v||'').replace(/[\u0000-\u001f‪-‮⁦-⁩]/g,' ').trim().slice(0,180);
 function limit(a){return a.filter((r,i)=>a.slice(i+1).filter(x=>x.device===r.device).length<6).slice(-24)}
 const priorValidate=validate;validate=function(raw){const p=priorValidate(raw);p.exportReports=limit(p.exportReports||[]);return p};
-function parse(input,label){if(input.length>16000)throw Error('Report too long (maximum 16000 characters).');const lines=input.trim().split(/\r?\n/).map(s=>s.trim());
+function parse(input,label){if(input.length>16000)throw Error('Report too long (maximum 16000 characters).');if(input.startsWith('Map Motion Engine v2.70.0 · Profiler share'))input=input.split('Selected export:\n')[1]?.split('\n\nRecent measured exports (')[0]||input;const lines=input.trim().split(/\r?\n/).map(s=>s.trim());
 const head=/^Map Motion Engine v(2\.\d+\.\d+) · Export profiler$/.exec(lines[0]);if(!head)throw Error('Paste a complete v2.46-format Copy report, including its heading.');
 const meta=/^(.+?) · (MP4 \/ WebCodecs|WebM \/ MediaRecorder) · (complete|partial|interrupted)$/.exec(lines[1]||'');if(!meta||!Number.isFinite(Date.parse(meta[1])))throw Error('Missing or invalid report date, method or status.');
 const get=key=>{const a=lines.filter(s=>s.startsWith(key+': '));if(a.length!==1)throw Error('Missing or duplicate '+key+'.');return a[0].slice(key.length+2)};
