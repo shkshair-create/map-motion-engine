@@ -3103,7 +3103,7 @@ const help=document.createElement('details');help.open=true;help.innerHTML='<sum
 <script>
 (()=>{
 'use strict';
-const version='2.72.0', cacheName='mme-shell-v'+version;
+const version='2.73.0', cacheName='mme-shell-v'+version;
 const host=document.createElement('aside');host.id='mmePwa';host.setAttribute('aria-label','App availability');
 host.innerHTML='<span id="pwaStatus" role="status" aria-live="polite">Online · preparing offline</span><button id="pwaInstall" type="button" hidden>Install app</button><button id="pwaUpdate" type="button" hidden>Update &amp; reload</button><span id="pwaHint"></span>';
 document.querySelector('header').after(host);
@@ -3119,7 +3119,7 @@ window.addEventListener('appinstalled',()=>{deferred=null;install.hidden=true;hi
 update.onclick=()=>{if(!registration?.waiting)return;if(playing||recording||exportJob||window.mmeMic?.busy()||window.mmeTTSCapture?.busy()||window.mmeBatchQueue?.isRunning()){hint.textContent='Stop recording, playback and export before updating. Save your project JSON first.';return;}updateRequested=true;update.disabled=true;registration.waiting.postMessage({type:'SKIP_WAITING'});};
 if('serviceWorker' in navigator && window.isSecureContext){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updateRequested&&!reloading){reloading=true;location.reload();}else checkReady();});
- navigator.serviceWorker.register('./sw.js?v=2.72.0',{scope:'./',updateViaCache:'none'}).then(reg=>{
+ navigator.serviceWorker.register('./sw.js?v=2.73.0',{scope:'./',updateViaCache:'none'}).then(reg=>{
  registration=reg;offerUpdate();
  reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'){checkReady();offerUpdate();}if(worker.state==='redundant'&&!ready){hint.textContent='Offline setup incomplete. Reopen online to retry.';}});});
  navigator.serviceWorker.ready.then(checkReady);checkReady();
@@ -4518,7 +4518,7 @@ function curve(u,e){u=clamp(u);return e==='cinematic'?u*u*u*(10+u*(-15+6*u)):e==
 function phase(s,key,t,base){let m=s.visualMotion;if(!m||m.name==='none'||reduced)return base;let keys={draw:['route'],stagger:['pins'],fade:['title','meaning','extras','stat'],slide:['title','pins'],pulse:[],fly:[]}[m.name]||[];if(!keys.includes(key))return base;let u=base*m.speed;if(m.name==='stagger')u=(u-.12)/.88;return curve(u,m.easing)}
 function readDefault(store=localStorage){try{let x=JSON.parse(store.getItem(KEY));return x&&Object.hasOwn(palettes,x.paletteId)?x.paletteId:null}catch{return null}}
 function saveDefault(id,store=localStorage){if(id!==null&&!Object.hasOwn(palettes,id))throw Error('Invalid palette');if(id===null)store.removeItem(KEY);else store.setItem(KEY,JSON.stringify({paletteId:id}));return readDefault(store)}
-let validating=false;const priorValidate=validate;validate=function(raw){let p;const was=validating;validating=true;try{p=priorValidate(raw)}finally{validating=was}if(raw.theme?.paletteId!==undefined){if(raw.theme.paletteId!=='custom'&&!Object.hasOwn(palettes,raw.theme.paletteId))throw Error(tr('Rang majmua durust nahin.','رنگ مجموعہ درست نہیں۔','रंग समूह सही नहीं।'));p.theme.paletteId=raw.theme.paletteId}raw.scenes.forEach((s,i)=>{if(s.visualMotion!==undefined)p.scenes[i].visualMotion=clean(s.visualMotion)});return p};
+let validating=false;const priorValidate=validate;validate=function(raw){let p;const was=validating;validating=true;try{p=priorValidate(raw)}finally{validating=was}if(raw.theme?.paletteId!==undefined){if(raw.theme.paletteId!=='custom'&&!Object.hasOwn(palettes,raw.theme.paletteId))throw Error(tr('Rang majmua durust nahin.','رنگ مجموعہ درست نہیں۔','रंग समूह सही नहीं।'));p.theme.paletteId=raw.theme.paletteId}const keep=(a,b)=>b?.forEach((s,i)=>{if(s.visualMotion!==undefined&&a?.[i])a[i].visualMotion=clean(s.visualMotion)});keep(p.scenes,raw.scenes);if(p.dualNarration)for(const [k,lane]of Object.entries(p.dualNarration.tracks))keep(lane.scenes,raw.dualNarration?.tracks?.[k]?.scenes);return p};
 const priorTemplate=template;template=function(...args){let p=priorTemplate(...args),id=readDefault();if(!validating&&id)p.theme=theme(id,p.theme);return p};
 const priorProgress=progress;progress=function(s,k,t){return phase(s,k,t,priorProgress(s,k,t))};
 const priorCamera=camera;camera=function(s,t){let m=s.visualMotion;if(m?.name==='fly'&&!reduced)t=curve(t/s.duration*m.speed,m.easing)*s.duration;return priorCamera(s,t)};
