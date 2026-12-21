@@ -33,7 +33,7 @@ localStorage.setItem(key,JSON.stringify({...raw,padding:'x'.repeat(18000)}));$('
 test('Earlier feature APIs remain present',()=>['mmeBatchQueue','mmeSavedBatches','mmeProjects','mmeProfiler','mmeProfilerShare','mmeReportCompare','mmeRestorePoints','mmeQueueBattery','mmeQueueCooldown','mmeQueueHold','mmeKeepAwake','mmeQueueRunLog','mmeExportPresets','mmeHooks','mmePwa'].every(k=>!!window[k]));
 
 const S=mmeMapStyles;
-test('v2.76 initializes seven opt-in structural styles and six crops',()=>S.version==='2.74.0'&&S.ids().length===7&&S.regions().length===6&&$('appVersion').textContent.includes('2.75.0'));
+test('v2.76 initializes seven opt-in structural styles and six crops',()=>S.version==='2.74.0'&&S.ids().length===7&&S.regions().length===6&&$('appVersion').textContent.includes('2.76.0'));
 test('Legacy projects do not gain styleId and retain normalized JSON',()=>!Object.hasOwn(legacy.theme,'styleId')&&JSON.stringify(validate(raw))===JSON.stringify(legacy));
 test('All style and palette pairs preserve colour fields and JSON round-trip',()=>S.ids().every(styleId=>A.palettes().every(paletteId=>{const p=clone(legacy);p.theme={...A.theme(paletteId,p.theme),styleId};const before=JSON.stringify(p.theme),q=validate(JSON.parse(JSON.stringify(p)));return q.theme.styleId===styleId&&q.theme.paletteId===paletteId&&JSON.stringify(p.theme)===before&&q.theme.accent===p.theme.accent&&q.theme.land===p.theme.land}))); 
 test('Invalid style selection rejects rather than silently changing old data',()=>{try{validate({...legacy,theme:{...legacy.theme,styleId:'unknown'}});return false}catch{return true}});
