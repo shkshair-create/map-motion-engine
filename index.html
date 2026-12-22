@@ -4615,5 +4615,34 @@ action('lookSave',()=>save($('lookName').value));action('lookApply',()=>{apply($
 const oldRefresh=refresh;refresh=function(...a){const result=oldRefresh(...a);sync();return result};const oldLock=lock;lock=function(...a){const result=oldLock(...a);sync();return result};
 const help=document.createElement('details');help.innerHTML='<summary>v2.76.0</summary><p id="lookHelpCopy" dir="auto"></p>';$('help').querySelector('.panel').append(help);$('appVersion').textContent='Map Motion Engine v2.76.0 · Named style + palette presets';
 window.mmeNamedLooks={version:'2.76.0',list:()=>copy(rows()),capture,clean,listClean,save,apply,rename,duplicate,remove,preview,sync};labels();new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
+const LOOK_FORMAT='mme-named-looks', LOOK_BYTES=131072;
+function exportLooks(){return JSON.stringify({format:LOOK_FORMAT,version:1,looks:listClean(rows())},null,2)}
+function importLooks(text){
+ if(busy()||typeof text!=='string'||new TextEncoder().encode(text).length>LOOK_BYTES)throw err();
+ const doc=JSON.parse(text);if(!doc||doc.format!==LOOK_FORMAT||doc.version!==1||!Array.isArray(doc.looks))throw err();
+ const incoming=listClean(doc.looks), all=listClean(rows()), next=all.slice();
+ const key=s=>s.normalize('NFC').toLowerCase();
+ const sig=r=>JSON.stringify([key(r.name),r.theme]);
+ const exact=new Set(all.map(sig)), usedNames=new Set(all.map(r=>key(r.name))), usedIds=new Set(all.map(r=>r.id));
+ let skipped=0;
+ for(const row of incoming){
+  if(exact.has(sig(row))){skipped++;continue}
+  if(next.length>=40)throw err();
+  let n=row.name,i=0;while(usedNames.has(key(n))){const tail=' (import '+(++i)+')';n=row.name.slice(0,80-tail.length).replace(/[\uD800-\uDBFF]$/,'').trimEnd()+tail}
+  let id=row.id;while(usedIds.has(id))id=crypto.randomUUID();
+  next.push(clean({...row,id,name:n}));usedIds.add(id);usedNames.add(key(n));exact.add(sig(row));exact.add(sig(next.at(-1)));
+ }
+ const added=next.length-all.length;if(added)persist(next);return {added,skipped};
+}
+const transfer=document.createElement('div');transfer.className='row';transfer.innerHTML='<button type="button" id="lookExport277"></button><label><span id="lookImportLabel277"></span><input type="file" id="lookImport277" accept=".json,application/json" style="max-width:100%"></label>'; $('lookStatus').before(transfer);
+function transferLabels(){
+ $('lookExport277').textContent=tr('Andaaz JSON nikalo','انداز کا JSON نکالیں','शैली JSON निर्यात करें');
+ $('lookImportLabel277').textContent=tr('Andaaz JSON milao','انداز کا JSON ملائیں','शैली JSON मिलाएँ');
+ $('appVersion').textContent='Map Motion Engine v2.77.0 · Named looks JSON';
+}
+$('lookExport277').onclick=()=>{try{const url=URL.createObjectURL(new Blob([exportLooks()],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='map-motion-looks.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){$('lookStatus').textContent=err().message}};
+$('lookImport277').onchange=async e=>{const input=e.currentTarget,file=input.files[0];input.value='';if(!file)return;try{if(file.size>LOOK_BYTES)throw err();const {added,skipped}=importLooks(await file.text());$('lookStatus').textContent=tr('Naye andaaz: ','نئے انداز: ','नई शैलियाँ: ')+added+' · '+tr('Pehle se: ','پہلے سے: ','पहले से: ')+skipped}catch(e){$('lookStatus').textContent=tr('JSON merge nahin hua; file, format aur 40 andaaz ki had dekho.','JSON شامل نہیں ہوا؛ فائل، فارمیٹ اور چالیس انداز کی حد دیکھیں۔','JSON नहीं मिला; फ़ाइल, फ़ॉर्मैट और 40 शैलियों की सीमा देखें।')}};
+Object.assign(window.mmeNamedLooks,{exportLooks,importLooks,transferVersion:'2.77.0'});transferLabels();new MutationObserver(transferLabels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
