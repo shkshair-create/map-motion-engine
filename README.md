@@ -1,3 +1,12 @@
+## v2.78.0 — Non-destructive saved-look rename
+
+- Select a named look, open Rename, edit the prefilled name and explicitly confirm. Cancel or Escape leaves saved data unchanged and returns focus.
+- Names are trimmed, required and bounded to 80 UTF-16 units. Case-insensitive NFC collisions with another look are rejected without overwrite. The look ID, theme, active appearance, scene data and every other look remain intact.
+- Roman Urdu, Urdu and Hindi controls, validation feedback and Help; mobile-sized dialog with keyboard focus and RTL-safe layout. Existing JSON merge/export formats are unchanged.
+- Browser fixture: [regression-v278.html](./regression-v278.html). 27/27 passed on deployed v2.78, including atomic rejection, cancellation, localization, JSON round trips and simulated-storage reload persistence.
+- Prior browser suites on v2.78: v273 26/26; v274 44/45; v275 60/62; v276 70/70; v277 74/75. All four failures are obsolete exact-version/banner assertions (v274/v275/v277 banner, v275 API version); no functional assertion failed. Fixtures remain unmodified.
+- Verification limits: no physical-device/browser matrix, full audio/video encoding or true network-disconnected reload was exercised for this release. Offline shell caching and readiness are checked separately. No external runtime dependency was added.
+
 # Map Motion Engine
 
 ## v2.5.0 — Background music & auto-ducking
