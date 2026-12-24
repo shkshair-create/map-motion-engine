@@ -4646,3 +4646,41 @@ $('lookImport277').onchange=async e=>{const input=e.currentTarget,file=input.fil
 Object.assign(window.mmeNamedLooks,{exportLooks,importLooks,transferVersion:'2.77.0'});transferLabels();new MutationObserver(transferLabels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
+<script>
+/* v2.78.0: non-destructive named-look rename. No new runtime dependencies. */
+(()=>{'use strict';
+const A=window.mmeNamedLooks,$=id=>document.getElementById(id),tr=(r,u,h)=>document.documentElement.lang.startsWith('ur')?u:document.documentElement.lang.startsWith('hi')?h:r;
+const busy=()=>playing||recording||exportJob||window.mmeBatchQueue?.isRunning()||window.mmeMic?.busy();
+const fail=()=>Error(tr('Naam 1–80 haroof ka ho; kuch nahin badla.','نام ۱–۸۰ حروف کا ہو؛ کچھ نہیں بدلا۔','नाम 1–80 अक्षर का हो; कुछ नहीं बदला।'));
+const original=A.rename;
+A.rename=function(id,value){
+ if(busy()||typeof value!=='string')throw fail();
+ const label=value.trim(),all=A.list(),row=all.find(x=>x.id===id);
+ if(!row||!label||label.length>80)throw fail();
+ const key=s=>s.trim().normalize('NFC').toLowerCase();
+ if(all.some(x=>x.id!==id&&key(x.name)===key(label))){const e=Error(tr('Yeh naam pehle se hai; doosra naam do. Kuch nahin badla.','یہ نام پہلے سے موجود ہے؛ دوسرا نام دیں۔ کچھ نہیں بدلا۔','यह नाम पहले से है; दूसरा नाम दें। कुछ नहीं बदला।'));e.name='LookNameConflict';throw e}
+ if(row.name!==label)original(id,label);
+ return id;
+};
+A.renameVersion='2.78.0';
+const dialog=document.createElement('dialog');dialog.id='lookRenameDialog278';dialog.setAttribute('aria-labelledby','lookRenameTitle278');dialog.style.cssText='background:#111216;color:#eee;border:1px solid #c9a65c;border-radius:12px;padding:20px;width:calc(100% - 32px);max-width:440px;max-height:85%;overflow:auto;text-align:start';
+dialog.innerHTML='<form method="dialog" id="lookRenameForm278"><h3 id="lookRenameTitle278"></h3><label for="lookRenameInput278" id="lookRenameLabel278"></label><input id="lookRenameInput278" dir="auto" required maxlength="80" aria-describedby="lookRenameHint278 lookRenameError278" style="width:100%;min-height:44px"><p id="lookRenameHint278" dir="auto" class="fine"></p><p id="lookRenameError278" role="alert" dir="auto"></p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="submit" id="lookRenameConfirm278" style="min-height:44px"></button><button type="button" id="lookRenameCancel278" style="min-height:44px"></button></div></form>';
+document.body.append(dialog);let target=null,trigger=null;
+function cancel(){dialog.close();target=null;trigger?.focus()}
+$('lookRenameCancel278').onclick=cancel;dialog.addEventListener('cancel',e=>{e.preventDefault();cancel()});
+$('lookRename').onclick=()=>{if(busy())return;const row=A.list().find(x=>x.id===$('lookPick').value);if(!row)return;target=row.id;trigger=$('lookRename');$('lookRenameInput278').value=row.name;$('lookRenameError278').textContent='';labels();dialog.showModal();$('lookRenameInput278').focus();$('lookRenameInput278').select()};
+$('lookRenameForm278').noValidate=true;
+$('lookRenameForm278').onsubmit=e=>{e.preventDefault();if(!target)return;try{const id=A.rename(target,$('lookRenameInput278').value);A.sync(id);$('lookStatus').textContent=tr('Sirf naam badla; andaaz aur scenes wahi hain.','صرف نام بدلا؛ انداز اور مناظر وہی ہیں۔','केवल नाम बदला; शैली और दृश्य वही हैं।');cancel()}catch(error){$('lookRenameError278').textContent=error?.name==='QuotaExceededError'?tr('Jagah kam hai; JSON mehfooz karo. Naam nahin badla.','جگہ کم ہے؛ JSON محفوظ کریں۔ نام نہیں بدلا۔','जगह कम है; JSON सहेजें। नाम नहीं बदला।'):error.message;$('lookRenameInput278').focus()}};
+const help=document.createElement('details');help.id='lookRenameHelp278';help.innerHTML='<summary>v2.78.0</summary><p id="lookRenameHelpText278" dir="auto"></p>';$('help').querySelector('.panel').append(help);
+function labels(){
+ $('appVersion').textContent='Map Motion Engine v2.78.0 · Safe named-look rename';
+ $('lookRenameTitle278').textContent=tr('Mehfooz andaaz ka naam badlo','محفوظ انداز کا نام بدلیں','सहेजी शैली का नाम बदलें');
+ $('lookRenameLabel278').textContent=tr('Naya naam (1–80 haroof)','نیا نام (۱–۸۰ حروف)','नया नाम (1–80 अक्षर)');
+ $('lookRenameConfirm278').textContent=tr('Naam mehfooz karo','نام محفوظ کریں','नाम सहेजें');
+ $('lookRenameCancel278').textContent=tr('Mansookh','منسوخ','रद्द करें');
+ const text=tr('Andaaz chuno, Naya naam do dabao, phir tasdeeq karo. Kinaron ki khaali jagah hat jati hai; 1–80 haroof. Milta naam overwrite nahin hota (case aur Unicode NFC bhi check). Mansookh ya Escape se kuch nahin badalta. Sirf naam badalta hai; ID, rang, scenes aur doosre andaaz mehfooz rehte hain. JSON nikalo aur dobara milao; local naam reload par bhi rehta hai.','انداز چنیں، نیا نام دیں دبائیں، پھر تصدیق کریں۔ کناروں کی خالی جگہ ہٹ جاتی ہے؛ ۱–۸۰ حروف۔ ملتا نام تبدیل نہیں کیا جاتا (case اور Unicode NFC بھی چیک)۔ منسوخ یا Escape سے کچھ نہیں بدلتا۔ صرف نام بدلتا ہے؛ شناخت، رنگ، مناظر اور دوسرے انداز محفوظ رہتے ہیں۔ JSON نکال کر دوبارہ شامل کریں؛ مقامی نام دوبارہ کھولنے پر بھی رہتا ہے۔','शैली चुनें, नाम बदलें दबाएँ, फिर पुष्टि करें। किनारों की खाली जगह हटती है; 1–80 अक्षर। मिलता नाम ओवरराइट नहीं होता (case और Unicode NFC भी जाँचें)। रद्द या Escape से कुछ नहीं बदलता। केवल नाम बदलता है; ID, रंग, दृश्य और दूसरी शैलियाँ सुरक्षित रहती हैं। JSON निर्यात करके फिर मिलाएँ; स्थानीय नाम दोबारा खोलने पर भी रहता है।');
+ $('lookRenameHint278').textContent=text;$('lookRenameHelpText278').textContent=text;
+}
+labels();new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
